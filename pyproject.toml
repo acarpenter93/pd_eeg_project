@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pd_eeg"
+version = "0.1.0"
+description = "Interpretable ML for Parkinson's motor severity from EEG: Rashomon analysis of explanation stability"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy", "scipy", "pandas", "pyarrow", "scikit-learn", "mne", "mne-bids",
+  "matplotlib", "seaborn", "joblib", "PyYAML", "pytest", "threadpoolctl", "tabulate",
+]
+
+[project.optional-dependencies]
+neuroscience = ["fooof==1.1.1"]
+real = ["datalad", "pybv", "eeglabio", "edfio"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

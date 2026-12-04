@@ -1,0 +1,133 @@
+# Frozen core settings for the REAL-DATA analysis (ds007526).
+# Unknown dataset semantics stay null and BLOCK dependent real-data stages (see `pd_eeg audit`).
+# Departures from the original implementation guide are marked "AMENDMENT" and are
+# explained in reports/deviations.md.
+project:
+  seed: 20261203
+  profile: full
+  experiment_id: core
+data:
+  accession: ds007526
+  requested_snapshot: "1.0.2"
+  raw_root: data/raw/ds007526
+  task: rest
+  # ---- to be resolved in Milestone 1 (run `python -m pd_eeg discover`) ----
+  group_column: null
+  pd_group_value: null
+  target_column: null            # e.g. a documented MDS-UPDRS Part III total column
+  target_definition: null        # free text: instrument, medication state, scoring rule
+  target_instrument: null        # "MDS-UPDRS-III" | "UPDRS-III"
+  target_range: null             # [min, max] documented for the instrument
+  clinical_table: null           # path relative to raw_root, e.g. sourcedata/clinical_data/full_UPDRS_data.tsv
+  clinical_join_keys: null       # {participant: <col>, visit: <col or null>}
+  eeg_visit_column: null         # column in clinical table giving the visit matching the EEG
+  medication_state_column: null
+  covariate_columns:             # documented columns; null entries are skipped (and reported)
+    age_years: null
+    sex: null
+    disease_duration_years: null
+  line_frequency_hz: null
+  montage_name: null             # e.g. GSN-HydroCel-129 ONLY if verified against electrodes.tsv
+  scalp_channel_pattern: null    # regex selecting scalp EEG (e.g. exclude face/neck EGI channels)
+  eog_channels: []
+preprocessing:
+  target_sfreq_hz: 250
+  highpass_hz: 1.0
+  lowpass_hz: 45.0
+  epoch_seconds: 4.0
+  epoch_overlap_seconds: 2.0
+  reject_peak_to_peak_volts: 0.000150
+  flat_peak_to_peak_volts: 0.0000005
+  bad_channel_window_fraction: 0.20
+  maximum_bad_channel_fraction: 0.10
+  minimum_unique_clean_seconds: 120.0
+  ica:
+    n_components_max: 40
+    max_iter: 1000
+    eog_zscore: 3.0
+features:
+  representations: [log10_absolute, relative]
+  bands:
+    delta: [1.0, 4.0]
+    theta: [4.0, 8.0]
+    alpha: [8.0, 13.0]
+    low_beta: [13.0, 20.0]
+    high_beta: [20.0, 30.0]
+    gamma: [30.0, 45.0]
+  regions: [frontal, central, parietal, occipital, temporal]
+cv:
+  outer_folds: 5
+  outer_repeats: 10
+  inner_folds: 5
+  stratification: target_tertiles
+models:
+  classes: [elastic_net, tree, mlp]
+  matrices: [channel, region, band]
+  covariate_penalty_relaxation: 10.0     # AMENDMENT: covariates are penalty-relaxed in matched incremental models
+  elastic_net:
+    alphas: {start: -4, stop: 2, num: 12}
+    l1_ratios: [0.1, 0.3, 0.5, 0.7, 0.95]
+    max_iter: 20000
+    tol: 1.0e-5
+  tree:
+    max_depth: [2, 3, 4, 5]
+    min_samples_leaf: [5, 8, 10]
+    ccp_alpha: [0, 0.001, 0.01, 0.03, 0.1]
+    max_features: [1.0]
+  mlp:
+    widths: [[16, 8], [32, 16], [64, 32]]
+    l2_alpha: [0.0001, 0.001, 0.01, 0.1]
+    ensemble_seeds: 5
+    learning_rate: 0.001
+    max_epochs: 1000
+    patience: 30
+    min_delta: 0.0001
+    early_stop_fraction: 0.20
+    min_stop_participants: 3
+    min_opt_participants: 8
+    fallback_epochs: 200
+    batch_size: 16
+library:                                   # extended candidate libraries (multiplicity analysis)
+  elastic_net: {alphas: {start: -4, stop: 2, num: 30}, l1_ratios: {start: 0.1, stop: 0.95, num: 10}}
+  tree: {sample_size: 600, max_features: [0.5, 0.75, 1.0], seeds: 10}
+  mlp: {seeds: 30}
+  # AMENDMENT (symmetric diversity): every class also gets a "boot" regime = top-M structural settings
+  # x B bootstrap/seed recipes in the PRIMARY set, screened against a bootstrap-matched reference loss.
+  boot_top_settings: 5
+  boot_recipes_primary: 20
+rashomon:
+  epsilon_main: 0.05
+  epsilon_sweep: [0.025, 0.05, 0.10, 0.15]
+  explanation_model_cap: 200
+  cap_sensitivity: [50, 100, 200]
+  bootstrap_refits: 200
+  # AMENDMENT (weak-signal gate): explanations are interpreted only for partitions whose best candidate
+  # beats the training-mean baseline by this relative margin on inner CV; others are flagged "null_like".
+  weak_signal_min_skill: 0.05
+explanations:
+  levels_channel: [channel, region, band]   # atomic permutation is optional (expensive)
+  atomic_permutation: false                  # AMENDMENT: cost; native atomic coefficients always saved
+  permutation_repeats: 30
+  importance_threshold_fraction_of_baseline_mae: 0.01
+  threshold_sweep: [0.0, 0.005, 0.01, 0.02]
+  core_frequency: 0.90
+  z_one_sided: 1.645
+  max_pairs: 20000
+  random_jaccard_sims: 10000
+  substitute_corr: 0.80
+statistics:
+  bootstrap_replicates: 2000
+  h1_label_permutations: 1000
+  explanation_label_permutations: 100
+  # AMENDMENT (feasibility, prespecified BEFORE results): H1 scope excludes the MLP and uses the first
+  # `h1_repeats` outer repeats for both observed and null statistics.
+  h1_scope: {classes: [elastic_net, tree], matrices: [channel, region, band]}
+  h1_repeats: 1
+  # explanation null: classes / matrix / repeats used (same for observed comparison)
+  explanation_null_scope: {classes: [elastic_net], matrices: [channel], repeats: 1}
+extensions:
+  neuroscience_constrained: false
+  walking_transfer: false
+  personalization: false
+compute:
+  n_jobs: 1

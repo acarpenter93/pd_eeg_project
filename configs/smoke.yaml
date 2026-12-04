@@ -1,0 +1,62 @@
+# SYNTHETIC SMOKE PROFILE -- software verification only. Never a scientific result.
+extends: core.yaml
+project:
+  profile: synthetic_smoke
+  experiment_id: synthetic_smoke
+data:
+  accession: SYNTHETIC
+  requested_snapshot: synthetic
+  raw_root: data/synthetic
+  group_column: group
+  pd_group_value: PD
+  target_column: updrs3
+  target_definition: synthetic MDS-UPDRS-III-like score
+  target_instrument: SYNTHETIC
+  target_range: [0, 132]
+  line_frequency_hz: 60
+  medication_state_column: medication_state
+  covariate_columns: {age_years: age_years, sex: sex, disease_duration_years: disease_duration_years}
+preprocessing:
+  minimum_unique_clean_seconds: 40.0
+  ica: {n_components_max: 8, max_iter: 200, eog_zscore: 1.5}
+cv:
+  outer_folds: 3
+  outer_repeats: 1
+  inner_folds: 2
+models:
+  elastic_net:
+    alphas: {start: -3, stop: 0, num: 4}
+    l1_ratios: [0.3, 0.95]
+  tree:
+    max_depth: [2, 3]
+    min_samples_leaf: [5]
+    ccp_alpha: [0, 0.01]
+    max_features: [1.0]
+  mlp:
+    widths: [[8, 4]]
+    l2_alpha: [0.001, 0.1]
+    ensemble_seeds: 2
+    max_epochs: 40
+    patience: 5
+    fallback_epochs: 20
+library:
+  elastic_net: {alphas: {start: -3, stop: 0, num: 6}, l1_ratios: {start: 0.3, stop: 0.95, num: 3}}
+  tree: {sample_size: 12, max_features: [0.5, 1.0], seeds: 2}
+  mlp: {seeds: 3}
+  boot_top_settings: 2
+  boot_recipes_primary: 3
+rashomon:
+  explanation_model_cap: 5
+  cap_sensitivity: [3, 5]
+  bootstrap_refits: 3
+explanations:
+  permutation_repeats: 3
+  max_pairs: 500
+  random_jaccard_sims: 300
+statistics:
+  bootstrap_replicates: 100
+  h1_label_permutations: 3
+  explanation_label_permutations: 3
+  h1_scope: {classes: [elastic_net, tree], matrices: [channel, region, band]}
+  h1_repeats: 1
+  explanation_null_scope: {classes: [elastic_net], matrices: [channel], repeats: 1}

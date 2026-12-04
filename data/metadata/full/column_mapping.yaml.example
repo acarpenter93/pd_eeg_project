@@ -1,0 +1,13 @@
+# Copy to column_mapping.yaml AFTER resolving columns from the dataset's own data dictionaries. Required by `freeze-protocol` (real profile).
+source_snapshot: "1.0.2"            # verified tag / commit
+target:
+  source_path: sourcedata/clinical_data/<file>.tsv   # verify actual file + structure
+  column: <column>                  # documented MDS-UPDRS Part III total at the EEG visit (or documented item-sum rule)
+  instrument: MDS-UPDRS-III
+  dictionary_meaning: "<quote from data dictionary>"
+  transformation: none              # if summing items: list items + bilateral subitems + scoring rule + unit-test totals used
+  medication_state_at_assessment: <documented ON/OFF or unknown>
+group: {column: <col>, pd_value: <value>}
+join: {participant: <col>, visit: <col or null>, eeg_session_label_to_visit_rule: "<how ses-XX maps to the visit value>"}
+covariates: {age_years: <col>, sex: <col>, disease_duration_years: <col>}
+medication_state_column: <col or null>

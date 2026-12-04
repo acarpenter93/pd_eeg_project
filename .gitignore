@@ -1,0 +1,11 @@
+data/raw/
+data/derived/
+data/synthetic/
+artifacts/
+figures/
+logs/
+jobs/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
