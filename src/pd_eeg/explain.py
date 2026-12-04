@@ -148,14 +148,18 @@ def explain_partition(ctx: Ctx, matrix: str, cls: str, r: int, f: int, y: np.nda
     imp["evaluated_participant_count"] = len(test)
     imp["explained_subset_id"] = subset_id
     # native explanations (own scale; never overlaid across classes)
-    nat = []
+    nat, rules = [], []
     for m, mod in models.items():
-        v, removed = mod.native_importance(X.shape[1])
-        if v is None:
+        tab = mod.native_table(names) if hasattr(mod, "native_table") else None
+        if tab is None:
             continue
-        nat.append(pd.DataFrame(dict(candidate_id=m, feature_id=names, value=v, removed=removed, ysd=mod.ysd)))
+        nat.append(pd.DataFrame(dict(candidate_id=m, **tab)))
+        if mod.kind == "tree":
+            rules.append(dict(candidate_id=m, n_leaves=mod.info.get("n_leaves"), rules=mod.tree_rules(names)))
     if nat:
         write_parquet(pd.concat(nat), outdir / "native.parquet")
+    if rules:
+        (outdir / "tree_rules.jsonl").write_text("\n".join(json.dumps(r) for r in rules) + "\n")
     np.savez_compressed(outdir / "participant_loss.npz", **arrays)
     write_parquet(imp, outdir / "importances.parquet")
     info = dict(n_explained=len(models), n_failed_refit=len(failed), failed=failed, mean_baseline_test_mae=mean_base_mae,

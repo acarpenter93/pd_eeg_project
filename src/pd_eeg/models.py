@@ -100,6 +100,64 @@ class Model:
         removed[orig[valid]] = False
         return out, removed
 
+    def native_table(self, names: list[str]) -> dict | None:
+        """Guide 12 native outputs per ORIGINAL feature. Elastic Net: signed/absolute standardized coefficient,
+        absolute share (sums to 1 when any coefficient is nonzero), training-fold SD and offset of the feature, and the
+        coefficient in score units per original feature unit = coef * boost / x_sd * ysd. Tree: impurity importance."""
+        p = len(names)
+        v, removed = self.native_importance(p)
+        if v is None:
+            return None
+        orig = self.pre.kept_orig_
+        valid = orig >= 0
+        x_sd = np.full(p, np.nan); boost = np.full(p, np.nan); x_mean = np.full(p, np.nan)
+        if self.pre.scale:  # unscaled (tree) preprocessing stores sd_=1, which is not a feature SD
+            x_sd[orig[valid]] = self.pre.sd_[valid]
+        boost[orig[valid]] = self.pre.boost_[valid]
+        x_mean[orig[valid]] = self.pre.mean_[valid]
+        out = dict(feature_id=list(names), value=v, removed=removed, ysd=self.ysd, x_sd=x_sd, x_mean=x_mean, cov_boost=boost)
+        if self.kind == "elastic_net":
+            a = np.abs(v)
+            out["abs_value"] = a
+            out["abs_share"] = a / a.sum() if a.sum() > 0 else np.zeros(p)
+            out["coef_score_units"] = np.where(removed, 0.0, v * np.nan_to_num(boost) / np.where(removed, 1.0, x_sd) * self.ysd)
+        return out
+
+    def tree_rules(self, names: list[str]) -> str:
+        """Readable decision rules with ORIGINAL-unit thresholds and leaf predictions in score units.
+
+        Trees are fit on centred (unscaled) features: z = (x - mean) * boost, so x_threshold = t / boost + mean."""
+        if self.kind != "tree":
+            raise ValueError("tree_rules only for tree models")
+        t = self.head.tree_
+        orig = self.pre.kept_orig_
+        nind = 0
+        labels, mean, boost = [], self.pre.mean_, self.pre.boost_
+        for j, o in enumerate(orig):
+            if o >= 0:
+                labels.append(names[o])
+            else:
+                labels.append(f"missing_indicator_{nind}"); nind += 1
+        lines = []
+
+        def walk(node, depth):
+            ind = "|   " * depth
+            if t.children_left[node] == t.children_right[node]:
+                val = float(t.value[node].ravel()[0]) * self.ysd + self.ymu
+                lines.append(f"{ind}predict {val:.3f} (score units; n_train={int(t.n_node_samples[node])})")
+                return
+            j = int(t.feature[node])
+            thr = float(t.threshold[node]) / boost[j] + mean[j]
+            lines.append(f"{ind}if {labels[j]} <= {thr:.6g}:")
+            walk(t.children_left[node], depth + 1)
+            lines.append(f"{ind}else:  # {labels[j]} > {thr:.6g}")
+            walk(t.children_right[node], depth + 1)
+
+        if not len(orig):
+            return f"predict {self.ymu + float(t.value[0].ravel()[0]) * self.ysd:.3f} (constant: no usable features)"
+        walk(0, 0)
+        return "\n".join(lines)
+
 
 class EnsembleModel:
     """Mean of member predictions (the primary predictive MLP). Not interchangeable with one member."""

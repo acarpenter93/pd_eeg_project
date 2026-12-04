@@ -131,8 +131,89 @@ def substitute_stage(ctx, pdir: Path, matrix: str, cls: str, r: int, f: int, man
     md = ctx.meta[ctx.meta.matrix == matrix].set_index("feature_id")
     df["same_band"] = [md.loc[a, "band"] == md.loc[b, "band"] for a, b in zip(df.feature_a, df.feature_b)]
     df["same_region"] = [md.loc[a, "region"] == md.loc[b, "region"] for a, b in zip(df.feature_a, df.feature_b)]
+    df["same_channel"], df["neighbouring_sensors"] = sensor_relation(
+        [md.loc[a, "channel"] for a in df.feature_a], [md.loc[b, "channel"] for b in df.feature_b], load_adjacency(ctx))
     df["feature_matrix"], df["model_class"], df["repeat"], df["outer_fold"] = matrix, cls, r, f
     return df
+
+
+def load_adjacency(ctx) -> set | None:
+    """Neighbour pairs from the saved montage graph (features stage), or None if no graph exists."""
+    from .config import derived_dir
+    from .features import neighbour_set
+
+    p = derived_dir(ctx.cfg, ctx.variant) / "sensor_adjacency.tsv"
+    if not p.exists():
+        return None
+    return neighbour_set(pd.read_csv(p, sep="\t"))
+
+
+def _is_channel(c) -> bool:
+    return isinstance(c, str) and c != ""
+
+
+def sensor_relation(ch_a: list, ch_b: list, neighbours: set | None):
+    """(same_channel, neighbouring_sensors) per pair. Neighbour flags are NaN (unknown) when either feature is not
+    channel-level or no adjacency graph is available; never inferred from channel numbering."""
+    same, neigh = [], []
+    for a, b in zip(ch_a, ch_b):
+        ok = _is_channel(a) and _is_channel(b)
+        same.append(bool(a == b) if ok else np.nan)
+        neigh.append((frozenset((a, b)) in neighbours) if ok and neighbours is not None and a != b else (False if ok and a == b else np.nan))
+    return same, neigh
+
+
+# ------------------------------------------------------------------ supplementary summaries
+def range_violation_table(pred: pd.DataFrame, target_range) -> pd.DataFrame:
+    """Instrument-range violations of the (unclipped) held-out predictions per matrix x class (guide 10)."""
+    rows = []
+    lo, hi = (target_range or [None, None])
+    for (m, c), d in pred.groupby(["feature_matrix", "model_class"]):
+        below = int((d.y_pred < lo).sum()) if lo is not None else 0
+        above = int((d.y_pred > hi).sum()) if hi is not None else 0
+        rows.append(dict(feature_matrix=m, model_class=c, n_predictions=len(d), n_below_min=below, n_above_max=above,
+                         frac_out_of_range=(below + above) / max(len(d), 1),
+                         n_participants_ever_out=int(d.loc[d.out_of_instrument_range.astype(bool), "participant_id"].nunique()),
+                         min_prediction=float(d.y_pred.min()), max_prediction=float(d.y_pred.max()),
+                         instrument_min=lo, instrument_max=hi, clipped=False))
+    return pd.DataFrame(rows)
+
+
+def primary_ensemble_summary(imp: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Supplementary explanation of the primary 5-seed MLP ensemble (guide 12): its OWN grouped-permutation importance,
+    never an average of member explanations and never part of set statistics. Returns (per-partition, summary)."""
+    ec = cfg["explanations"]
+    e = imp[imp.candidate_id == "PRIMARY_ENSEMBLE"].copy()
+    if e.empty:
+        return e, pd.DataFrame()
+    e["important"] = important_flags(e.importance_mean.to_numpy(), e.permutation_se.to_numpy(), 1.0, 0.0, ec["z_one_sided"]) & (
+        e.importance_mean.to_numpy() >= ec["importance_threshold_fraction_of_baseline_mae"] * e.mean_baseline_test_mae.to_numpy())
+    keys = ["feature_matrix", "explanation_level", "group_id"]
+    s = e.groupby(keys).agg(n_partitions=("importance_mean", "size"), median_importance=("importance_mean", "median"),
+                            min_importance=("importance_mean", "min"), max_importance=("importance_mean", "max"),
+                            frac_partitions_important=("important", "mean")).reset_index()
+    s["model"] = "primary MLP ensemble (supplementary; not a Rashomon-set member)"
+    per = e[["feature_matrix", "repeat", "outer_fold", "explanation_level", "group_id", "importance_mean", "permutation_se",
+             "model_test_mae", "mean_baseline_test_mae", "important"]]
+    return per, s
+
+
+def native_en_summary(pdir: Path, matrix: str, r: int, f: int) -> pd.DataFrame:
+    """Per-partition summary of explained Elastic-Net native coefficients (standardized and score units)."""
+    p = pdir / "native.parquet"
+    if not p.exists():
+        return pd.DataFrame()
+    n = pd.read_parquet(p)
+    if "coef_score_units" not in n:
+        return pd.DataFrame()
+    g = n.groupby("feature_id").agg(n_models=("value", "size"), frac_nonzero=("value", lambda v: float((np.abs(v) > 1e-8).mean())),
+                                    median_coef_std=("value", "median"), median_abs_share=("abs_share", "median"),
+                                    median_coef_score_units=("coef_score_units", "median"),
+                                    min_coef_score_units=("coef_score_units", "min"), max_coef_score_units=("coef_score_units", "max"),
+                                    x_sd_train=("x_sd", "first")).reset_index()
+    g["feature_matrix"], g["repeat"], g["outer_fold"] = matrix, r, f
+    g["units"] = "coef_score_units = score points per original feature unit (log10 V^2 or fraction)"
+    return g
 
 
 # ------------------------------------------------------------------ predictive summary table

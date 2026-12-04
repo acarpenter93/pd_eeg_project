@@ -92,3 +92,21 @@ def test_audit_on_ds007526_like_layout(tmp_path, monkeypatch, cfg):
     assert a.loc["sub-004", "disease_duration_years"] == pytest.approx(0.5)
     paths = json.loads(a.loc["sub-002", "rest_file_paths_json"])
     assert paths and all("\\" not in p for p in paths)
+
+
+def test_raw_psd_qc_is_freqs_then_power(cfg):
+    """Regression: psd_array_welch returns (psds, freqs); the stored QC raw PSD must be (freqs, median power)."""
+    from pd_eeg.preprocess import preprocess_recording
+
+    sf, secs = 250.0, 70.0
+    t = np.arange(int(sf * secs)) / sf
+    rng = np.random.default_rng(0)
+    X = 10e-6 * np.sin(2 * np.pi * 10 * t) + rng.normal(0, 2e-6, (8, t.size))
+    raw = mne.io.RawArray(X, mne.create_info([f"c{i}" for i in range(8)], sf, "eeg"), verbose=False)
+    c = copy.deepcopy(cfg)
+    c["data"]["scalp_channel_pattern"] = None
+    _, qc = preprocess_recording(raw, c)
+    f, p = map(np.asarray, qc["psd_raw"])
+    assert f.ndim == 1 and p.shape == f.shape and np.all(np.diff(f) > 0)
+    assert 1 <= f[0] and f[-1] <= 45
+    assert abs(f[np.argmax(p)] - 10) <= 0.5 and np.all(p > 0)

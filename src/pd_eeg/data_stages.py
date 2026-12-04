@@ -36,8 +36,11 @@ def preprocess_stage(cfg: dict, variant: str = "standard", limit: int | None = N
                    n_runs=len(qc["runs"]), epochs_retained=int(sum(q.get("epochs_retained", 0) for q in qc["runs"])),
                    bad_channels=json.dumps(sorted({c for q in qc["runs"] for c in q.get("bad_channels", [])})),
                    native_sfreq=qc["runs"][0].get("native_sfreq_hz"), eeg_channel_count=qc["runs"][0].get("eeg_channel_count"))
+        psd_clean = None
         if qc["failure"] is None and ep is not None:
             psd, freqs = epoch_psd(ep, cfg["preprocessing"]["target_sfreq_hz"])
+            # QC summary (guide 7.2): median over channels of the epoch-averaged clean PSD, V^2/Hz
+            psd_clean = (freqs.tolist(), np.median(psd.mean(axis=0), axis=0).tolist())
             extra = {}
             if cfg["extensions"]["neuroscience_constrained"]:
                 from .biomarkers import extension_psd
@@ -51,8 +54,10 @@ def preprocess_stage(cfg: dict, variant: str = "standard", limit: int | None = N
                     montage_saved = True
         elif out.exists():
             out.unlink()
-        slim = [{k: v for k, v in q.items() if k not in ("psd_raw", "ch_pos")} for q in qc["runs"]]
-        write_json(md / f"qc_{variant}" / f"{pid}.json", dict(participant_id=pid, failure=qc["failure"], runs=slim, row=row))
+        # psd_raw (median over channels, first 60 s, before filtering) is kept for the raw-vs-clean QC plots
+        slim = [{k: v for k, v in q.items() if k != "ch_pos"} for q in qc["runs"]]
+        write_json(md / f"qc_{variant}" / f"{pid}.json", dict(participant_id=pid, failure=qc["failure"], runs=slim, row=row,
+                                                              psd_clean=psd_clean))
         qc_rows.append(row)
     return assemble_qc(cfg, variant)
 
@@ -80,6 +85,9 @@ def features_stage(cfg: dict, variant: str = "standard") -> pd.DataFrame:
     inc = audit[audit.variant_included].sort_values("participant_id")
     ids = list(inc.participant_id)
     build_feature_tables(ddir / "psd", ids, cfg, ddir)
+    if (ddir / "sensor_adjacency.tsv").exists():   # the actual graph is part of the saved metadata (guide 13.4)
+        md.mkdir(parents=True, exist_ok=True)
+        (md / f"sensor_adjacency_{variant}.tsv").write_text((ddir / "sensor_adjacency.tsv").read_text())
     cov = encode_covariates(inc)
     cohort = pd.DataFrame({"participant_id": ids, "y": inc.target_value.values.astype(float)}).merge(cov, on="participant_id")
     write_tsv(cohort, ddir / "participants.tsv")

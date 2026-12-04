@@ -103,6 +103,36 @@ def assign_regions(ch_names: list[str], ch_pos: dict | None):
     return pd.DataFrame(rows)
 
 
+# ------------------------------------------------------------------ sensor adjacency (guide 13.4)
+def sensor_adjacency(ch_names: list[str], ch_pos: dict | None, k: int) -> pd.DataFrame:
+    """Symmetric k-nearest-neighbour graph from the recorded 3-D electrode positions (Euclidean distance).
+
+    An edge a-b exists if b is among the k nearest sensors of a OR a is among the k nearest of b. Never uses channel
+    numbering. Returns columns channel_a, channel_b (in channel order), distance_m. Empty if positions are unavailable."""
+    cols = ["channel_a", "channel_b", "distance_m"]
+    if not ch_pos:
+        return pd.DataFrame(columns=cols)
+    known = [c for c in ch_names if c in ch_pos and np.isfinite(ch_pos[c]).all()]
+    missing = [c for c in ch_names if c not in known]
+    if missing:
+        raise RuntimeError(f"sensor adjacency: no valid position for {missing}; cannot build a montage graph")
+    if k < 1 or k >= len(known):
+        raise ValueError(f"adjacency k={k} must be in [1, n_channels-1]")
+    P = np.array([ch_pos[c] for c in known], float)
+    D = np.sqrt(((P[:, None, :] - P[None, :, :]) ** 2).sum(-1))
+    np.fill_diagonal(D, np.inf)
+    nn = np.argsort(D, axis=1, kind="stable")[:, :k]
+    A = np.zeros(D.shape, bool)
+    A[np.repeat(np.arange(len(known)), k), nn.ravel()] = True
+    A |= A.T
+    i, j = np.nonzero(np.triu(A, 1))
+    return pd.DataFrame({"channel_a": [known[x] for x in i], "channel_b": [known[x] for x in j], "distance_m": D[i, j]}, columns=cols)
+
+
+def neighbour_set(adj: pd.DataFrame) -> set:
+    return {frozenset(p) for p in zip(adj.channel_a, adj.channel_b)}
+
+
 # ------------------------------------------------------------------ participant features
 def participant_feature_vectors(psd: np.ndarray, freqs: np.ndarray, ch_names: list[str], region_of: dict, bands: dict):
     """psd [n_ep, C, F] -> dict(matrix -> {feature_id: value}) with median over epochs (one row per participant)."""
@@ -168,6 +198,8 @@ def build_feature_tables(psd_dir: Path, participants: list[str], cfg: dict, out_
     missing = [r for r in REGIONS if r not in set(reg["region"].dropna())]
     if missing:
         raise RuntimeError(f"regions without any valid channel: {missing}; region-level claims unavailable")
+    adj = sensor_adjacency(ch_names, pos, int(cfg["features"]["sensor_adjacency"]["k"]))
+    write_tsv(adj, out_dir / "sensor_adjacency.tsv")
     rows = {"channel": [], "region": [], "band": []}
     floored = False
     for pid in participants:

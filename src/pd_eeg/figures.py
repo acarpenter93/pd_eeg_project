@@ -186,5 +186,46 @@ def make_all_figures(cfg, ctx, man, rd) -> int:
             ax[1].plot(gg.cap, gg.J_adj, "-o", color=COL[c], alpha={"channel": .4, "region": .7, "band": 1}[l])
         ax[1].set_xlabel("explained-model cap"); F.save("fig9_robustness", fig, pd.concat([g.assign(panel="epsilon"), gc.assign(panel="cap")])); return g
     run("fig9", f9)
+    # 10 OPTIONAL extension: constrained vs unrestricted accuracy and biomarker importance stability
+    def f10():
+        perf, stab = _read(rd, "optional_feature_set_performance.tsv", True), _read(rd, "optional_biomarker_stability.tsv", True)
+        if perf is None or stab is None:
+            return None
+        D = _read(rd, "optional_D_constrained_vs_unrestricted.tsv", True)
+        fig, ax = plt.subplots(1, 2, figsize=(8, 3))
+        ax[0].bar(perf.feature_set, perf.MAE, color="#6b8fb5")
+        ax[0].set_ylabel("repeated-CV MAE (score units)"); ax[0].tick_params(axis="x", rotation=30)
+        if D is not None and len(D) and "ci_low" in D:
+            ax[0].set_title(f"D = MAE_constrained - MAE_unrestricted: {D.mean_diff.iloc[0]:.2f} "
+                            f"[{D.ci_low.iloc[0]:.2f}, {D.ci_high.iloc[0]:.2f}]", fontsize=7)
+        s = stab[stab.feature_matrix == "constrained"] if "constrained" in set(stab.feature_matrix) else stab
+        x = np.arange(len(s))
+        ax[1].vlines(x, s["min"], s["max"], color="#1b6ca8", lw=3, alpha=.5); ax[1].plot(x, s["median"], "k_", ms=10)
+        ax[1].set_xticks(x); ax[1].set_xticklabels(s.group_id, rotation=30, fontsize=7); ax[1].axhline(0, color="gray", lw=.5)
+        ax[1].set_ylabel("biomarker permutation importance\n(min-max over explained models, median)")
+        F.save("fig10_optional_constrained_vs_unrestricted", fig, pd.concat([perf.assign(panel="accuracy"), stab.assign(panel="stability")]))
+        return perf
+    run("fig10", f10)
+
+    # S1 supplementary: the primary 5-seed MLP ensemble's own grouped importance (not a Rashomon-set statistic)
+    def fs1():
+        E = _read(rd, "primary_ensemble_importance_core.tsv", True)
+        if E is None or E.empty:
+            return None
+        d = E[(E.feature_matrix == "channel") & (E.explanation_level.isin(["region", "band"]))]
+        if d.empty:
+            return None
+        fig, ax = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+        for a, lv in zip(ax, ["band", "region"]):
+            g = d[d.explanation_level == lv]
+            groups = sorted(g.group_id.unique())
+            a.boxplot([g[g.group_id == x].importance_mean.to_numpy() for x in groups], patch_artist=True,
+                      boxprops=dict(facecolor=COL["mlp"], alpha=.5))
+            a.set_xticks(range(1, len(groups) + 1)); a.set_xticklabels(groups, rotation=30, fontsize=7)
+            a.axhline(0, color="gray", lw=.5); a.set_title(f"{lv} level", fontsize=8)
+        ax[0].set_ylabel("grouped-permutation importance\n(MAE increase, score units)")
+        fig.suptitle("Supplementary: primary MLP ensemble (channel-trained), distribution over outer partitions", fontsize=8, y=1.02)
+        F.save("figS1_primary_mlp_ensemble", fig, d); return d
+    run("figS1", fs1)
     (Path(F.dir) / "figure_status.json").write_text(__import__("json").dumps(F.status, indent=2))
     return sum(v == "done" for v in F.status.values())

@@ -4,7 +4,7 @@ Implementation of `PD_EEG_Implementation_Guide.md` for *Interpretable ML for Pre
 Dataset: OpenNeuro **ds007526** (PD-EEG resting + walking). Predictive associations only — no causal or clinical-validity claims.
 
 **Honest status in one paragraph (2026-12-04).** All code for every required experiment is written, unit-tested and exercised end-to-end on a **synthetic** dataset
-(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~2 min, 30 tests passing + 1 optional skipped, verifier OK, Python 3.12). ds007526 snapshot **1.0.2** is downloaded
+(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~1-2 min, 40 tests passing + 1 optional skipped, verifier OK, Python 3.12). Phase C code gaps closed 2026-12-04 (QC plots, adjacency graph, primary-ensemble summary, native exports, range-violation table, Figure 10). ds007526 snapshot **1.0.2** is downloaded
 (PD rest recordings + metadata, SHA-256 verified), all dataset semantics in `configs/core.yaml` are resolved from the dataset's documentation, the real-data **audit**
 ran (N=113 PD before QC) and **preprocessing was piloted on 3 participants** only. Features, splits, models and every scientific stage have **not** been run on real data.
 No scientific result exists yet. Synthetic outputs are labelled SYNTHETIC everywhere and must never be reported.
@@ -17,7 +17,7 @@ pip install -e .                                           # or: pip install -r 
 pip install fooof==1.1.1                                   # ONLY for the optional biomarker extension / its test
 python -m pd_eeg doctor --config configs/smoke.yaml
 python -m pd_eeg run-all --config configs/smoke.yaml       # synthetic data -> report (reports/final_report_synthetic_smoke_*.md)
-pytest -p no:warnings                                       # 30 tests (+1 skipped without fooof)
+pytest -p no:warnings                                       # 40 tests (+1 skipped without fooof)
 ```
 
 ## 2. Real-data workflow (do in this order)
@@ -30,7 +30,7 @@ pytest -p no:warnings                                       # 30 tests (+1 skipp
 | 4 | `python -m pd_eeg audit --config configs/core.yaml` | `reports/data_audit.md`, `participants_audit.tsv`; blockers are listed if config is incomplete |
 | 5 | `python scripts/make_source_manifest.py --config configs/core.yaml` | sizes + SHA-256 of fetched files |
 | 6 | `python -m pd_eeg preprocess --config configs/core.yaml` (or one job per participant: `scripts/make_job_lists.py` → `jobs/preprocess.txt`) | QC JSONs in `data/metadata/full/qc_standard/` |
-| 7 | `python -m pd_eeg features --config configs/core.yaml` | final N; `region_assignment.tsv` — **inspect**; fails if a region has no valid channel |
+| 7 | `python -m pd_eeg features --config configs/core.yaml` then `python -m pd_eeg qc-plots --config configs/core.yaml` | final N; `region_assignment.tsv`, `sensor_adjacency.tsv` and `figures/qc_full_standard/` (raw-vs-clean PSD for the first 3 sorted IDs + all failures; sensor/region map) — **inspect**; fails if a region has no valid channel |
 | 8 | `python -m pd_eeg freeze-protocol --config configs/core.yaml` | writes `artifacts/<run_id>/run_manifest.json`; later edits under that run id are refused |
 | 9 | `python -m pd_eeg splits --config configs/core.yaml` | N-branch (5x10x5 / 3x10x3 / unsupported) |
 | 10 | `python -m pd_eeg benchmark --config configs/core.yaml` | writes `reports/compute_plan.md` (do this before launching everything) |
@@ -74,7 +74,7 @@ Set `extensions.neuroscience_constrained: true`, `pip install fooof==1.1.1`, com
 (stores the 0.25 Hz PSD), then `biomarkers` and `neuroscience-compare`. Core never imports it (tested). No equivalence claim is made without a prespecified margin.
 
 ## 7. Deviations from the guide
-Fifteen amendments, all decided before any real result (A15 = real-data adapter decisions: discontinuities, scalp set/CAR, no silent BIDS fallback) — see **`reports/deviations.md`** (symmetric bootstrap regime with bias-matched reference, penalty-relaxed covariates, weak-signal gate,
+Sixteen amendments, all decided before any real result (A15 = real-data adapter decisions: discontinuities, scalp set/CAR, no silent BIDS fallback; A16 = sensor adjacency graph = symmetric 4-NN on recorded positions) — see **`reports/deviations.md`** (symmetric bootstrap regime with bias-matched reference, penalty-relaxed covariates, weak-signal gate,
 best-constant H1 baseline, reduced H1/null scope for feasibility, atomic permutation off by default, global-subset explanation sampling, …).
 
 ---
@@ -99,13 +99,13 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 
 ### 8.3 Known code gaps (not implemented / to improve)
 1. ✔ Real-data audit and reader tested on ds007526 (fixes: covariate units, POSIX paths, discontinuity annotations, no silent BIDS fallback, clinical fields kept out of preprocessing logs; regression tests in `tests/test_real_data_adapters.py`). ICA with the real EOG channels is still untested.
-2. QC plots required by guide 7.2/8.4 are **not generated**: raw-vs-clean PSD for ≥3 target-blind examples + all failures (`psd_raw` is captured in QC but dropped before saving), labelled sensor-location/region plot.
-3. Sensor **adjacency graph** (montage-based neighbours) for substitute-pair annotation (guide 13.4) — only same-band/same-region flags exist.
-4. The supplementary **primary-MLP-ensemble explanation** is computed and stored (`PRIMARY_ENSEMBLE` rows in `importances.parquet`) but has no summary table/figure.
-5. Native outputs: tree **readable decision rules in original units** not exported; EN coefficients stored in standardized units with `ysd` but a score-unit conversion column is not materialized.
-6. Instrument-range violations are flagged in `predictions` (`out_of_instrument_range`) but not summarized in a table.
-7. Figure 10 (optional) not drawn; Figure 8 is skipped when H4 is not evaluable (e.g., no MLP in the global-performance subset) — by design.
-8. Optional participant-subsampling learning curve (guide 19) not implemented.
+2. ✔ QC plots (`qc-plots`, `src/pd_eeg/qc_plots.py`): raw-vs-clean PSD for the first 3 sorted passing IDs + every failure; sensor/region map with adjacency edges. Fixed a latent bug: the raw QC PSD unpacked `psd_array_welch` as (freqs, psds) — QC-only, features were unaffected.
+3. ✔ Sensor adjacency graph (`features.sensor_adjacency`, A16) saved to the derived dir and `data/metadata/<profile>/sensor_adjacency_<variant>.tsv`; substitute pairs carry `same_channel` and `neighbouring_sensors` (NaN when not channel-level).
+4. ✔ Primary-MLP-ensemble supplementary outputs: `primary_ensemble_importance[_summary]_core.tsv`, `figS1_primary_mlp_ensemble`, report section; still excluded from set statistics.
+5. ✔ Native outputs: `native.parquet` now has signed/absolute standardized EN coefficients, absolute shares, `x_sd`, `x_mean`, `coef_score_units` (score points per original feature unit); tree rules with original-unit thresholds in partition `tree_rules.jsonl` and run-level `tree_rules_core.jsonl`; per-partition EN summary `native_elastic_net_summary_core.tsv`.
+6. ✔ `range_violations_core.tsv` (+ report table); predictions remain unclipped.
+7. ✔ Figure 10 (optional extension) drawn when its tables exist (skipped otherwise). Figure 8 is skipped when H4 is not evaluable (e.g., no MLP in the global-performance subset) — by design.
+8. Optional participant-subsampling learning curve (guide 19) **not implemented** (optional; would need tuning inside every subsample).
 9. ✔ Lockfile regenerated under Python 3.12.16 (Windows). Regenerate on the cluster if its Python differs; 3.11 still not verified.
 10. Resume caches are keyed by candidate id, split tag and y-hash via the partition directory, but only `freeze-protocol` guards against changed features under the same run id: never reuse a run id after changing data/code.
 11. ✔ Git repository initialised (branch `main`); commit before every `freeze-protocol`.

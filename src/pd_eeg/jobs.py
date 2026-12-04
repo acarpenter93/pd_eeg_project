@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .analysis import (h4_partition, metrics_table, substitute_stage, summarize_partition, aggregate_frequencies)
+from .analysis import (aggregate_frequencies, h4_partition, metrics_table, native_en_summary, primary_ensemble_summary,
+                       range_violation_table, substitute_stage, summarize_partition)
 from .audit import sample_branch
 from .config import config_hash
 from .context import Ctx
@@ -94,7 +95,7 @@ def aggregate(cfg, ctx, man, run_dir: Path, run_id: str, exp="core", variant="st
     """Merge partition outputs into the schema files of guide section 18 and compute summaries."""
     run_dir = Path(run_dir)
     base = run_dir / "partitions" / exp
-    preds, stab, cats, h4, subs_df, rash, imps = [], [], [], [], [], [], []
+    preds, stab, cats, h4, subs_df, rash, imps, nat_en, rules = [], [], [], [], [], [], [], [], []
     for pdir in sorted(base.glob("*__*/r*_f*")):
         matrix, cls = pdir.parent.name.split("__")
         if cls == "GLOBAL":
@@ -107,6 +108,13 @@ def aggregate(cfg, ctx, man, run_dir: Path, run_id: str, exp="core", variant="st
             stab.append(s)
             cats.append(c)
             imps.append(pd.read_parquet(pdir / "importances.parquet"))
+            if cls == "elastic_net":
+                ne = native_en_summary(pdir, matrix, r, f)
+                if len(ne):
+                    nat_en.append(ne)
+            if (pdir / "tree_rules.jsonl").exists():
+                for line in (pdir / "tree_rules.jsonl").read_text().splitlines():
+                    rules.append(dict(feature_matrix=matrix, repeat=r, outer_fold=f, **json.loads(line)))
             if cls == "elastic_net" and matrix in ("channel", "region", "band") and ctx is not None:
                 sp = substitute_stage(ctx, pdir, matrix, cls, r, f, man, cfg)
                 if not sp.empty:
@@ -134,6 +142,7 @@ def aggregate(cfg, ctx, man, run_dir: Path, run_id: str, exp="core", variant="st
         mt.insert(0, "experiment_id", exp)
         write_tsv(mt, run_dir / f"metrics_summary_{exp}.tsv")
         out["metrics"] = mt
+        write_tsv(range_violation_table(P, cfg["data"].get("target_range")), run_dir / f"range_violations_{exp}.tsv")
     if stab:
         S = pd.concat(stab, ignore_index=True)
         write_parquet(S, run_dir / f"stability_{exp}.parquet")
@@ -143,7 +152,16 @@ def aggregate(cfg, ctx, man, run_dir: Path, run_id: str, exp="core", variant="st
         write_tsv(C, run_dir / f"feature_categories_{exp}.tsv")
         write_tsv(aggregate_frequencies(C), run_dir / f"feature_frequency_overall_{exp}.tsv")
     if imps:
-        write_parquet(pd.concat(imps, ignore_index=True), run_dir / f"importances_{exp}.parquet")
+        I = pd.concat(imps, ignore_index=True)
+        write_parquet(I, run_dir / f"importances_{exp}.parquet")
+        per, summ = primary_ensemble_summary(I, cfg)
+        if len(summ):
+            write_tsv(per, run_dir / f"primary_ensemble_importance_{exp}.tsv")
+            write_tsv(summ, run_dir / f"primary_ensemble_importance_summary_{exp}.tsv")
+    if nat_en:
+        write_tsv(pd.concat(nat_en, ignore_index=True), run_dir / f"native_elastic_net_summary_{exp}.tsv")
+    if rules:
+        (run_dir / f"tree_rules_{exp}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rules))
     if rash:
         write_parquet(pd.DataFrame(rash), run_dir / f"rashomon_summary_{exp}.parquet")
     if subs_df:

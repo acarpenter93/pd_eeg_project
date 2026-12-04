@@ -171,6 +171,17 @@ def cmd_features(args):
     print(f"final cohort N={len(coh)}")
 
 
+def cmd_qc_plots(args):
+    from .qc_plots import make_qc_plots
+
+    cfg, rid, rd, st = setup(args)
+    status = make_qc_plots(cfg, args.variant)
+    failed = {k: v for k, v in status.items() if v != "done"}
+    st.set(f"qc_plots_{args.variant}", "complete" if not any(str(v).startswith("FAILED") for v in failed.values()) else "failed",
+           n_done=sum(v == "done" for v in status.values()), not_done=failed)
+    print(json.dumps(status, indent=2))
+
+
 def cmd_freeze(args):
     cfg, rid, rd, st = setup(args)
     need_real_ok(cfg)
@@ -391,6 +402,8 @@ def cmd_run_all(args):
     run_audit(cfg); st.set("audit", "complete")
     preprocess_stage(cfg); st.set("preprocess_standard", "complete")
     features_stage(cfg); st.set("features_standard", "complete")
+    from .qc_plots import make_qc_plots
+    make_qc_plots(cfg, "standard"); st.set("qc_plots_standard", "complete")
     args.run_id = rid
     cmd_freeze(args)
     ctx, man = get_ctx_man(cfg)
@@ -452,6 +465,7 @@ def main(argv=None):
     add("audit", cmd_audit, "dataset inventory, clinical join, target resolution")
     add("preprocess", cmd_preprocess, "label-blind cleaning, QC, per-epoch PSD cache", ("variant",))
     add("features", cmd_features, "feature matrices (channel/region/band) and cohort table", ("variant",))
+    add("qc-plots", cmd_qc_plots, "raw-vs-clean PSD (3 target-blind examples + all failures) and sensor/region map", ("variant",))
     add("freeze-protocol", cmd_freeze, "verify mappings, hash settings, freeze run manifest")
     add("splits", cmd_splits, "nested participant-level partitions")
     s = add("predict", cmd_predict, "nested-CV prediction + baselines", ("filters",))

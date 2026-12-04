@@ -138,8 +138,8 @@ def preprocess_recording(raw, cfg, variant: str = "standard", rng_seed: int = 0)
         return None, qc
     # raw PSD (coarse) for before/after QC plots
     d0 = raw.get_data(picks="eeg")[:, : int(60 * sf_native)]
-    fr, pr = mne.time_frequency.psd_array_welch(d0, sf_native, fmin=1, fmax=min(45, sf_native / 2 - 1), n_fft=int(2 * sf_native), verbose=False)
-    qc["psd_raw"] = (fr.tolist(), np.median(pr, axis=0).tolist())
+    pr, fr = mne.time_frequency.psd_array_welch(d0, sf_native, fmin=1, fmax=min(45, sf_native / 2 - 1), n_fft=int(2 * sf_native), verbose=False)
+    qc["psd_raw"] = (fr.tolist(), np.median(pr, axis=0).tolist())   # (freqs, median-over-channels PSD in V^2/Hz)
 
     nyq = sf_native / 2
     if nyq <= p["lowpass_hz"]:

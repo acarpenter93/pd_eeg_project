@@ -70,6 +70,10 @@ def write_report(cfg, rd, rid) -> Path:
             else:
                 a(f"Best EEG procedure: {best.feature_matrix}/{best.model_class}, skill vs mean baseline {best.skill_vs_mean:.3f} "
                   f"(95% CI {best.skill_mean_ci_low:.3f}–{best.skill_mean_ci_high:.3f}; conditional on the fitted CV models).\n")
+    rv = _read(rd, "range_violations_core.tsv", True)
+    a("### Instrument-range violations of held-out predictions (not clipped)\n")
+    a(_t(rv, ["feature_matrix", "model_class", "n_predictions", "n_below_min", "n_above_max", "frac_out_of_range",
+              "n_participants_ever_out", "min_prediction", "max_prediction"]) if rv is not None else "_not available_\n")
     inc = _read(rd, "incremental_value_core.tsv", True)
     a("### Matched incremental value of EEG over covariates (Elastic Net)\n")
     a(_t(inc))
@@ -113,6 +117,23 @@ def write_report(cfg, rd, rid) -> Path:
         a(f"Completed null shuffles per cell: {int(N.n_null_permutations.max())} of {int(N.n_intended.max())} intended. Noise may also yield trivially stable all-zero explanations; see `undefined_null_rate`.\n")
     else:
         a("_pending_\n")
+    pe = _read(rd, "primary_ensemble_importance_summary_core.tsv", True)
+    a("### Supplementary: primary 5-seed MLP ensemble (explained on its own; excluded from all set statistics)\n")
+    a(_t(pe[pe.explanation_level.isin(["region", "band"])] if pe is not None else None,
+         ["feature_matrix", "explanation_level", "group_id", "n_partitions", "median_importance", "min_importance", "max_importance",
+          "frac_partitions_important"]))
+    sp = _read(rd, "substitute_pairs_core.parquet")
+    a("### Descriptive substitute pairs (native Elastic-Net selection; training data only)\n")
+    if sp is not None and len(sp):
+        agg = {k: (k, "mean") for k in ["same_band", "same_region", "same_channel", "neighbouring_sensors"] if k in sp}
+        a(_t(sp.assign(**{k: sp[k].astype(float) for k in agg}).groupby("feature_matrix").agg(n_pairs=("feature_a", "size"), **agg).reset_index()))
+        a("Neighbouring sensors come from the saved montage adjacency graph (`sensor_adjacency.tsv`, amendment A16). Relative-power "
+          "features are compositional (sum to 1 per channel), so substitute pairs among them are expected.\n")
+    else:
+        a("_not available_\n")
+    a("Native outputs: Elastic-Net coefficients in standardized and score units per original feature unit "
+      "(`native_elastic_net_summary_core.tsv`; partition `native.parquet`), readable tree rules with original-unit thresholds "
+      "(`tree_rules_core.jsonl`).\n")
     a("## 8. H4 compatibility of MLP explanations with the Elastic-Net sampled interval\n")
     a("Definition: for each group, the interval is [min, max] of common grouped-permutation importance over explained Elastic Net models in the "
       "*global-performance subset*; **coordinate coverage** = fraction of groups with the MLP value inside; **all-coordinate containment** = every group "

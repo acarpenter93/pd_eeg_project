@@ -64,6 +64,8 @@ features:
     high_beta: [20.0, 30.0]
     gamma: [30.0, 45.0]
   regions: [frontal, central, parietal, occipital, temporal]
+  # AMENDMENT A16 (guide 13.4 leaves the graph unspecified): symmetric k-NN on recorded 3-D electrode positions
+  sensor_adjacency: {method: knn_symmetric, k: 4}
 cv:
   outer_folds: 5
   outer_repeats: 10
