@@ -4,10 +4,11 @@ Implementation of `PD_EEG_Implementation_Guide.md` for *Interpretable ML for Pre
 Dataset: OpenNeuro **ds007526** (PD-EEG resting + walking). Predictive associations only — no causal or clinical-validity claims.
 
 **Honest status in one paragraph (2026-12-04).** All code for every required experiment is written, unit-tested and exercised end-to-end on a **synthetic** dataset
-(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~1-2 min, 40 tests passing + 1 optional skipped, verifier OK, Python 3.12). Phase C code gaps closed 2026-12-04 (QC plots, adjacency graph, primary-ensemble summary, native exports, range-violation table, Figure 10). ds007526 snapshot **1.0.2** is downloaded
+(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~1-2 min, 41 tests passing + 1 optional skipped, verifier OK, Python 3.12). Phase C code gaps closed 2026-12-04 (QC plots, adjacency graph, primary-ensemble summary, native exports, range-violation table, Figure 10). ds007526 snapshot **1.0.2** is downloaded
 (PD rest recordings + metadata, SHA-256 verified), all dataset semantics in `configs/core.yaml` are resolved from the dataset's documentation, the real-data **audit**
 ran (N=113 PD before QC); **preprocessing and features ran for all 113** (113/113 pass QC), the protocol is **frozen as run `full_1bc25b03`** (commit `6726ed3`)
-and splits exist (10 x 5 x 5). Models and every scientific stage have **not** been run on real data.
+(re-frozen at commit `9e1c7ad`) and splits exist (10 x 5 x 5). The compute benchmark was **interrupted** (interim timings in
+`reports/compute_plan.md`). Models and every scientific stage have **not** been run on real data. Where the last session stopped: `HANDOFF.md`.
 No scientific result exists yet. Synthetic outputs are labelled SYNTHETIC everywhere and must never be reported.
 
 ---
@@ -18,7 +19,7 @@ pip install -e .                                           # or: pip install -r 
 pip install fooof==1.1.1                                   # ONLY for the optional biomarker extension / its test
 python -m pd_eeg doctor --config configs/smoke.yaml
 python -m pd_eeg run-all --config configs/smoke.yaml       # synthetic data -> report (reports/final_report_synthetic_smoke_*.md)
-pytest -p no:warnings                                       # 40 tests (+1 skipped without fooof)
+pytest -p no:warnings                                       # 41 tests (+1 skipped without fooof)
 ```
 
 ## 2. Real-data workflow (do in this order)
@@ -94,7 +95,8 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 2. ✔ `discover`; config resolved; `column_mapping.yaml` written. **Open:** medication state is undocumented and score timing is implicit (see column_mapping) — stated as limitations.
 3. ✔ format (EEGLAB .set via mne-bids), 60 scalp channels, 250 Hz, CapTrak electrodes, 50 Hz verified; full preprocessing 113/113 pass QC (0–6 bad channels, 164–242 s clean);
    features 113 x 720/60/12; `region_assignment.tsv` inspected (frontal 18, central 13, parietal 13, temporal 10, occipital 6; 27 channels by geometry, ≤23° from anchor; no Cz because VREF is the vertex reference).
-4a. ✔ `freeze-protocol` → run `full_1bc25b03`; `splits` → N=113, 10 repeats x 5 folds. `benchmark` → `reports/compute_plan.md`.
+4a. ✔ `freeze-protocol` → run `full_1bc25b03` (commit `9e1c7ad`); `splits` → N=113, 10 repeats x 5 folds. ◐ `benchmark` interrupted: interim
+   predict+screen ≈ 30 min/partition single-core (≈ 25 CPU-h total); explain / H1 / null costs **not yet measured** → re-run `benchmark`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
 5. Launch the cluster stages (§3); run `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
