@@ -54,14 +54,24 @@ def check_units(data_volts: np.ndarray) -> str | None:
     return None
 
 
+# Annotations that mark a discontinuity in the recording (EEGLAB 'boundary', EGI 'break cnt'). Only their ONSET is
+# used: in ds007526 'break cnt' durations sometimes span the whole file, so the duration is not a bad span.
+DISCONTINUITY_EVENTS = ("boundary", "break cnt")
+
+
 def _bad_annotation_mask(raw) -> np.ndarray:
+    """True = sample unusable. 'bad*' annotations mark their full span; discontinuity events mark the single sample
+    at their onset (if after the first sample), so no window can straddle a discontinuity."""
     m = np.zeros(raw.n_times, bool)
     sf = raw.info["sfreq"]
     for ann in raw.annotations:
-        if str(ann["description"]).lower().startswith("bad"):
-            a = int(round((ann["onset"] - raw.first_time) * sf))
+        desc = str(ann["description"]).lower()
+        a = int(round((ann["onset"] - raw.first_time) * sf))
+        if desc.startswith("bad"):
             b = int(round((ann["onset"] - raw.first_time + ann["duration"]) * sf))
             m[max(a, 0):max(b, 0)] = True
+        elif desc in DISCONTINUITY_EVENTS and 0 < a < raw.n_times:
+            m[a] = True
     return m
 
 
@@ -71,13 +81,21 @@ def read_recording(path, cfg):
         from .synthetic import load_synthetic_raw
 
         return load_synthetic_raw(path)
-    try:  # BIDS-aware read when possible (S4): applies channels.tsv / electrodes.tsv / coordsystem.json
+    root = Path(cfg["data"]["raw_root"])
+    if (root / "dataset_description.json").exists():
+        # BIDS dataset: read with mne-bids (applies channels.tsv / electrodes.tsv / coordsystem.json). A failure
+        # here is an error, never a silent fallback that would drop electrode positions or channel status.
         import mne_bids
 
         bp = mne_bids.get_bids_path_from_fname(path)
-        bp.root = Path(cfg["data"]["raw_root"])
-        raw = mne_bids.read_raw_bids(bp, verbose=False).load_data()
-    except Exception:
+        bp.root = root
+        with warnings.catch_warnings():
+            # mne-bids echoes unmapped participants.tsv columns (incl. clinical scores) as a warning: keep the
+            # target-blind preprocessing logs free of outcome values.
+            warnings.filterwarnings("ignore", message="Unable to map the following column")
+            raw = mne_bids.read_raw_bids(bp, verbose=False).load_data()
+        raw.info["subject_info"] = None   # do not carry clinical/demographic fields through preprocessing
+    else:
         raw = mne.io.read_raw(path, preload=True, verbose=False)
     eog = [c for c in (cfg["data"].get("eog_channels") or []) if c in raw.ch_names]
     if eog:                                   # genuine EOG channels declared in the config

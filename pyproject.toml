@@ -14,7 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 neuroscience = ["fooof==1.1.1"]
-real = ["datalad", "pybv", "eeglabio", "edfio"]
+real = ["datalad", "pybv", "eeglabio", "edfio", "openneuro-py"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,28 @@
+{
+  "exclusion_counts": {
+    "missing_target": 3,
+    "not_PD": 28
+  },
+  "join_issues": [],
+  "medication_state_counts": {
+    "null": 113
+  },
+  "missing_covariates": {
+    "age_years": 0,
+    "disease_duration_years": 0,
+    "sex": 0
+  },
+  "n_included_pre_qc": 113,
+  "n_inventoried": 144,
+  "n_pd": 116,
+  "target_summary": {
+    "25%": 15.0,
+    "50%": 23.0,
+    "75%": 32.0,
+    "count": 113.0,
+    "max": 56.0,
+    "mean": 24.75221238938053,
+    "min": 2.0,
+    "std": 12.484655562966747
+  }
+}

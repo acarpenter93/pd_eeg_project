@@ -1,0 +1,4 @@
+bad_channels	eeg_channel_count	epochs_retained	failure	n_runs	native_sfreq	participant_id	unique_clean_seconds	variant
+[]	60	114		1	250.0	sub-029	234.0	standard
+[]	60	113		1	250.0	sub-030	234.0	standard
+[]	60	105		1	250.0	sub-031	222.0	standard

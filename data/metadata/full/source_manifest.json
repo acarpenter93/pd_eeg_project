@@ -1,0 +1,623 @@
+{
+  "accession": "ds007526",
+  "requested_snapshot": "1.0.2",
+  "doi": "doi:10.18112/openneuro.ds007526.v1.0.2",
+  "acquisition_method": "openneuro-py download --tag <snapshot> (scripts/download_data_openneuro.py), SHA-256 verified against git-annex keys",
+  "git_mirror_path": "data/raw/ds007526_git",
+  "repository_commit": "3644d723a59035e0f12bb31eba93fb53e5e4cad6",
+  "tags_at_head": "1.0.2",
+  "retrieval_date": "2026-12-04",
+  "n_files": 122,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2699,
+      "sha256": "4e4139e065803040aeba3d46e972d2879233d297483557c97172e99a6f6510ba"
+    },
+    {
+      "path": "dataset_description.json",
+      "bytes": 683,
+      "sha256": "48da4140359bc18bc41d926c38323c7bdddbd7b68dc6da31ab704818fd9d1b1f"
+    },
+    {
+      "path": "participants.tsv",
+      "bytes": 9882,
+      "sha256": "f6dc5ddcfc55999ecd11a5751fb4c7bae10639229534acaf9b76d4e74358e2c3"
+    },
+    {
+      "path": "participants.json",
+      "bytes": 1778,
+      "sha256": "a295847705efbc70313b7e7d804794825e898379d98eb2b1114b959d5cfd9fb1"
+    },
+    {
+      "path": "sourcedata/clinical_data/full_UPDRS_data.tsv",
+      "bytes": 30560,
+      "sha256": "aaf700c09706a866f266567ec8351c291d8f7d4fa9fe97ff762bcac6ae70a180"
+    },
+    {
+      "path": "sourcedata/clinical_data/longitudinal_clinical_data.tsv",
+      "bytes": 1752,
+      "sha256": "7d5f900179a9e52e9a78886f403125ee09ac8ebe6d4bcc67873f10b336e8025c"
+    },
+    {
+      "path": "sub-029/eeg/sub-029_task-rest_eeg.set",
+      "bytes": 15887408,
+      "sha256": "46fde2105978d30589484a70ae95de24c8de308cde765a984b6278c460f894b8"
+    },
+    {
+      "path": "sub-030/eeg/sub-030_task-rest_eeg.set",
+      "bytes": 15900664,
+      "sha256": "af469e6a3b167f4e75226db6ae890a61bf44a94e11dc16f19764787d479bd2eb"
+    },
+    {
+      "path": "sub-031/eeg/sub-031_task-rest_eeg.set",
+      "bytes": 15902224,
+      "sha256": "d05401b9297d430d8549d43e944a66aba4523bc6286fd238d8924e6ad1caec13"
+    },
+    {
+      "path": "sub-032/eeg/sub-032_task-rest_eeg.set",
+      "bytes": 15900144,
+      "sha256": "d08103073d062cc613b22a1db7680aba8a9749495d45b8d836ef8c741368510b"
+    },
+    {
+      "path": "sub-033/eeg/sub-033_task-rest_eeg.set",
+      "bytes": 15990488,
+      "sha256": "1ad16ed1c44f245c4b05ababd54cc3f29f3e5a7c1f9763fb8c651f20525b9014"
+    },
+    {
+      "path": "sub-034/eeg/sub-034_task-rest_eeg.set",
+      "bytes": 15901184,
+      "sha256": "d3e6703ab3173bef545a2c1a3165916cee2c1e7ba224a16be27af0ea1d14655b"
+    },
+    {
+      "path": "sub-035/eeg/sub-035_task-rest_eeg.set",
+      "bytes": 15976808,
+      "sha256": "f77534efca433490361c53771644a318b26408bbe6a3c160e14277098f9513b4"
+    },
+    {
+      "path": "sub-036/eeg/sub-036_task-rest_eeg.set",
+      "bytes": 15903528,
+      "sha256": "349a75f687cd8ea68b19401db56099c4aaee3347bc759ef624e89014f11c54db"
+    },
+    {
+      "path": "sub-037/eeg/sub-037_task-rest_eeg.set",
+      "bytes": 15899888,
+      "sha256": "0739b414e974c1c4cd14cbba23280771c9340fad54b08f5e75792b99a302c402"
+    },
+    {
+      "path": "sub-038/eeg/sub-038_task-rest_eeg.set",
+      "bytes": 15904824,
+      "sha256": "f74db2c6d347f488ca72ae60b3117d74fd5fc38a563483188b44a12ee5043913"
+    },
+    {
+      "path": "sub-039/eeg/sub-039_task-rest_eeg.set",
+      "bytes": 15901184,
+      "sha256": "43986678215d029790f82c3e56fa3ace13e88c882a612ed20b271a85dfa39228"
+    },
+    {
+      "path": "sub-040/eeg/sub-040_task-rest_eeg.set",
+      "bytes": 15899624,
+      "sha256": "01cf2a6ab66d4e668dc41ebcc044a838a8fa180b5e520053023289e2e5ccdc74"
+    },
+    {
+      "path": "sub-041/eeg/sub-041_task-rest_eeg.set",
+      "bytes": 15899568,
+      "sha256": "06531f61190596eaf77c32066bdc8c640a4708adf3387599276498db4f214ac1"
+    },
+    {
+      "path": "sub-042/eeg/sub-042_task-rest_eeg.set",
+      "bytes": 15908728,
+      "sha256": "42be66a70613053fbb8c84456df55402689e86a7ca7ec4e1e4e06090f501d515"
+    },
+    {
+      "path": "sub-043/eeg/sub-043_task-rest_eeg.set",
+      "bytes": 15975152,
+      "sha256": "63f23d4bd2d4f83050ca8f651ec216098f9080fa6738094a7cde12c61a836f68"
+    },
+    {
+      "path": "sub-044/eeg/sub-044_task-rest_eeg.set",
+      "bytes": 15901184,
+      "sha256": "cae230ba2b89763d3bb0a76a288e005831a1857a1cc437591b78a002153943fa"
+    },
+    {
+      "path": "sub-045/eeg/sub-045_task-rest_eeg.set",
+      "bytes": 15901448,
+      "sha256": "6075d7775b362ed967c3f0c6acf10cf2131c019087c2f2e752be20e04d5fea54"
+    },
+    {
+      "path": "sub-046/eeg/sub-046_task-rest_eeg.set",
+      "bytes": 15903728,
+      "sha256": "aae450bb195c46e70947477ff5a38ae32740162045d1c450c1f24b5ff97e77b1"
+    },
+    {
+      "path": "sub-047/eeg/sub-047_task-rest_eeg.set",
+      "bytes": 15899624,
+      "sha256": "214bd3bc52f185975f98c72303a6ffafee9cbcdc1a2ff2197d846c813bfb16e2"
+    },
+    {
+      "path": "sub-048/eeg/sub-048_task-rest_eeg.set",
+      "bytes": 15888184,
+      "sha256": "ee78dc4c39146e00323118658da1a00812d2c48a190866207d27609869425f55"
+    },
+    {
+      "path": "sub-049/eeg/sub-049_task-rest_eeg.set",
+      "bytes": 15892608,
+      "sha256": "4f9f1d3942852f20da6932881be273d4afddd8fde18b22e28eb11f03b07aa842"
+    },
+    {
+      "path": "sub-050/eeg/sub-050_task-rest_eeg.set",
+      "bytes": 15900664,
+      "sha256": "0d8343eccfa0967e629010c58e4fd52d5a9bf310c111c0c7e356161f9a83588f"
+    },
+    {
+      "path": "sub-051/eeg/sub-051_task-rest_eeg.set",
+      "bytes": 15899368,
+      "sha256": "3629fb09ee474866105003056dd8fd608f9e2856cdfcffe709b180f62d1bbd76"
+    },
+    {
+      "path": "sub-052/eeg/sub-052_task-rest_eeg.set",
+      "bytes": 15905088,
+      "sha256": "8d0f22e215497ab66903600bc949a3b962095b3f002c8f60e2e7c193a0c44460"
+    },
+    {
+      "path": "sub-053/eeg/sub-053_task-rest_eeg.set",
+      "bytes": 15889224,
+      "sha256": "dcf662f56e78a05e65659b91c88e348c512e3523606e9d6b4e9dedad68bdad27"
+    },
+    {
+      "path": "sub-054/eeg/sub-054_task-rest_eeg.set",
+      "bytes": 15906648,
+      "sha256": "a155060d7939aef5a1b7cea24bba677a941465ca2b876771170e41f896dc151c"
+    },
+    {
+      "path": "sub-055/eeg/sub-055_task-rest_eeg.set",
+      "bytes": 15889744,
+      "sha256": "e6cee16e2913f3a8c0b891ff5b3afff9091059c4e29aa9248976607350741e22"
+    },
+    {
+      "path": "sub-056/eeg/sub-056_task-rest_eeg.set",
+      "bytes": 15901968,
+      "sha256": "b12e1409df50b6220e921b2c4d09c69fc03a6924318754bcd8a71d30f74c5ea1"
+    },
+    {
+      "path": "sub-057/eeg/sub-057_task-rest_eeg.set",
+      "bytes": 15900408,
+      "sha256": "924887ec4b1071dca26f2b0250930a52b912ea521ab05a3bdf8f9de1b47881f5"
+    },
+    {
+      "path": "sub-058/eeg/sub-058_task-rest_eeg.set",
+      "bytes": 15901448,
+      "sha256": "6a9cb6b70bb2f960e5b4258f764ffbbb4126f61cf5e618ddb20e985b831a1ae2"
+    },
+    {
+      "path": "sub-059/eeg/sub-059_task-rest_eeg.set",
+      "bytes": 15902224,
+      "sha256": "81c2d816b882c4680cf62e31b2e98023aad773add23dbb35dfa60acc07a70bd0"
+    },
+    {
+      "path": "sub-060/eeg/sub-060_task-rest_eeg.set",
+      "bytes": 15901648,
+      "sha256": "a09ef99828eb5df384b56013b3c9bfd086e777506d5e9ae95ee62ae29060a3a4"
+    },
+    {
+      "path": "sub-061/eeg/sub-061_task-rest_eeg.set",
+      "bytes": 15902168,
+      "sha256": "ebfae2212d9b9c97469b3c5cc429f3af6d1bd89a61d5ca94d0da50fdfa1f40a3"
+    },
+    {
+      "path": "sub-062/eeg/sub-062_task-rest_eeg.set",
+      "bytes": 15901904,
+      "sha256": "8edfe6c6e79a3910a72bac713696d0bee60996fc17132ab1f67302d55b646aed"
+    },
+    {
+      "path": "sub-063/eeg/sub-063_task-rest_eeg.set",
+      "bytes": 15901128,
+      "sha256": "bfc75a7d0193aa33c0bc9c5a39d2f77a3e6741939773da8f5bf696b70d37382c"
+    },
+    {
+      "path": "sub-064/eeg/sub-064_task-rest_eeg.set",
+      "bytes": 15901384,
+      "sha256": "0a2c9f24d040ac758ef8fd1236ec67c5710a5b81605b5a20014079c73b79bde4"
+    },
+    {
+      "path": "sub-065/eeg/sub-065_task-rest_eeg.set",
+      "bytes": 15901384,
+      "sha256": "99ae41783dddc6f4421bed7dc70146e3c5c5b66dc00e4c6d1e58941fa89b9d2d"
+    },
+    {
+      "path": "sub-066/eeg/sub-066_task-rest_eeg.set",
+      "bytes": 15902944,
+      "sha256": "c69e1d3968128023db655fe8b31c80c28fdda2076f9630bc45b294d424cf8a54"
+    },
+    {
+      "path": "sub-067/eeg/sub-067_task-rest_eeg.set",
+      "bytes": 15900344,
+      "sha256": "4fb18d27dfd484e136927fe390ed3942aeb0573da34354698455f0cc574fa4a0"
+    },
+    {
+      "path": "sub-068/eeg/sub-068_task-rest_eeg.set",
+      "bytes": 15901128,
+      "sha256": "6689aed9f50ad5a3a7b182576183cc6cc85869ec7b2ec7f2b0a79bbf785e2fd0"
+    },
+    {
+      "path": "sub-069/eeg/sub-069_task-rest_eeg.set",
+      "bytes": 15987832,
+      "sha256": "2265c8f394e30e2068c4735d2e1509f0120559be719b04d878e077872b9c1ca1"
+    },
+    {
+      "path": "sub-070/eeg/sub-070_task-rest_eeg.set",
+      "bytes": 15901128,
+      "sha256": "0f057036ac261660e0da13a6c09841f802cac589cefb08b074ca064b07c90d50"
+    },
+    {
+      "path": "sub-071/eeg/sub-071_task-rest_eeg.set",
+      "bytes": 15901128,
+      "sha256": "e39054ec1ff7671582b654decf3bf4348b5389b0838181e6edd885f2e93d13ed"
+    },
+    {
+      "path": "sub-072/eeg/sub-072_task-rest_eeg.set",
+      "bytes": 15888384,
+      "sha256": "5e492c8c10d9cd574fdb07ba06e1956eecd680d320bb99c45ecfaa720ed3dcf0"
+    },
+    {
+      "path": "sub-073/eeg/sub-073_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "7e99e5cc7d27782914f2b59d978f5a9c0bd39294a218e1e8eef55dbab730b7ef"
+    },
+    {
+      "path": "sub-074/eeg/sub-074_task-rest_eeg.set",
+      "bytes": 15713752,
+      "sha256": "07829d5b58ff4ac7f08d5820965a1a317738079d455771a8e83ac98f26b2944d"
+    },
+    {
+      "path": "sub-075/eeg/sub-075_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "a500c9bdb375c626e394a3437c2c4ac1683163dca8cd2c1e6349dcac13839f89"
+    },
+    {
+      "path": "sub-076/eeg/sub-076_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "a9e6bb962102399b67b56b198a04176c6e6c61f308281686db84816b654ef703"
+    },
+    {
+      "path": "sub-077/eeg/sub-077_task-rest_eeg.set",
+      "bytes": 15715568,
+      "sha256": "e5bdc2cef2e3f4fce509800fe261158802f30b790148159a1ba6bda2be313f4a"
+    },
+    {
+      "path": "sub-078/eeg/sub-078_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "dfa5e689aa2e62d7de95a75656398899280487b0142af6b0a3addf090115be7c"
+    },
+    {
+      "path": "sub-079/eeg/sub-079_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "47186f415c465e9639559c6659d790462742b4545dadf1b6eac349ba26ec4bdc"
+    },
+    {
+      "path": "sub-080/eeg/sub-080_task-rest_eeg.set",
+      "bytes": 15711408,
+      "sha256": "87fc491a09a8b781831d8c5595250d9e8d6a3780f0a287eb071fa5ba2770f677"
+    },
+    {
+      "path": "sub-081/eeg/sub-081_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "d7bf205f8f6040f598194c9b5ae2a5557cea6adc2e4c6248c8a11e2e4eb869a2"
+    },
+    {
+      "path": "sub-082/eeg/sub-082_task-rest_eeg.set",
+      "bytes": 15714528,
+      "sha256": "20929dfb342aa2359b22535cb7ce8dc08305c54338eb9e12a98c68eaa3213745"
+    },
+    {
+      "path": "sub-083/eeg/sub-083_task-rest_eeg.set",
+      "bytes": 15711928,
+      "sha256": "49a596be8976b74d0b87a647a6ffc6d0225ae81ad553243c8444c164c77dc4da"
+    },
+    {
+      "path": "sub-084/eeg/sub-084_task-rest_eeg.set",
+      "bytes": 15711408,
+      "sha256": "fc7ca7b33301535289ab0b59c2d95f7fc1318bf6d168a7129ffbc1050fdfb98b"
+    },
+    {
+      "path": "sub-085/eeg/sub-085_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "51c3ee9ea25457ee9b2d14a4cb0accdc4cf1abff018eb7fdafbf16c37206e7e3"
+    },
+    {
+      "path": "sub-086/eeg/sub-086_task-rest_eeg.set",
+      "bytes": 15714008,
+      "sha256": "f62bd964b5f193ad7fd688e275261bc70e116eb8bb4368157231ede538f63399"
+    },
+    {
+      "path": "sub-087/eeg/sub-087_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "b36edf0bb0435ff30345abdb3b6dc943fd8c7ad6cc8205428149c9b8c5ca9dc8"
+    },
+    {
+      "path": "sub-088/eeg/sub-088_task-rest_eeg.set",
+      "bytes": 15711672,
+      "sha256": "cab86a0bfb3dc6e0df809c01f9a52f8405260804cbcfadc9a2d3ffa25774e2ca"
+    },
+    {
+      "path": "sub-089/eeg/sub-089_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "b126969937e39e3763a717a95e75bf93de6c6bc6d3d2783ca3561949092fd304"
+    },
+    {
+      "path": "sub-090/eeg/sub-090_task-rest_eeg.set",
+      "bytes": 15714008,
+      "sha256": "35dc479d8c72e61c58063a834306525ac9b21b0464abcf511869a681fb2298fa"
+    },
+    {
+      "path": "sub-091/eeg/sub-091_task-rest_eeg.set",
+      "bytes": 15711928,
+      "sha256": "2b370ebfe2d31b28ba618c85732dc546fe2e7b3d8d7589ac19c4e43b1b342d4b"
+    },
+    {
+      "path": "sub-092/eeg/sub-092_task-rest_eeg.set",
+      "bytes": 15711672,
+      "sha256": "864f4b0dc4e52833d0dd988ce842b5ba0870fc84895e320851dbf473d250428d"
+    },
+    {
+      "path": "sub-093/eeg/sub-093_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "f7e10348d18508d494b7ed56e0c56896092204ae64c5a85a041e5045a2dd2716"
+    },
+    {
+      "path": "sub-094/eeg/sub-094_task-rest_eeg.set",
+      "bytes": 15711408,
+      "sha256": "f6f8a9afcb3538ad687fe5efd0b0aef94e927007d60506a05455c8b08a34bf4d"
+    },
+    {
+      "path": "sub-095/eeg/sub-095_task-rest_eeg.set",
+      "bytes": 15711152,
+      "sha256": "2313078dc8e3c7a297520538049ac99ccb87c480d40a0f38fa6b7d0641114eb7"
+    },
+    {
+      "path": "sub-096/eeg/sub-096_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "3f4f8b24ddc014c8cde432ceaff55196e6b9c9d1b50e2e6d5519b679395bf640"
+    },
+    {
+      "path": "sub-097/eeg/sub-097_task-rest_eeg.set",
+      "bytes": 15711152,
+      "sha256": "2c11c4eaa9e449b11b428d17d3882ce4755f6c776c78fe6a93bac9185ca02559"
+    },
+    {
+      "path": "sub-098/eeg/sub-098_task-rest_eeg.set",
+      "bytes": 15712448,
+      "sha256": "9dbe1b010a8d7b7a4b0fe7d2f1d24de3f16281c896425e03e5682aa34ab19bd1"
+    },
+    {
+      "path": "sub-099/eeg/sub-099_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "d8827b69cb495fa19c079a686e20110b76709292d4dd995b20397c7afc415f4f"
+    },
+    {
+      "path": "sub-100/eeg/sub-100_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "fb87a13b64f91a1b8ccae80f99252c2d45d17d781be615ac92d90781b5138386"
+    },
+    {
+      "path": "sub-101/eeg/sub-101_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "d8f66ebf9e791da703855d95938b8c2e5d40377b26f9f2f5292144d1f94b0cfa"
+    },
+    {
+      "path": "sub-102/eeg/sub-102_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "7e99e09bdb2de82ee925a5e243c6fce733d0662c867cf33105eb8678accadfbd"
+    },
+    {
+      "path": "sub-103/eeg/sub-103_task-rest_eeg.set",
+      "bytes": 15714008,
+      "sha256": "b50f51f9c3071770190be74409d16ec5db5d5a6114fbabd0d359425611ba5cb9"
+    },
+    {
+      "path": "sub-104/eeg/sub-104_task-rest_eeg.set",
+      "bytes": 15699192,
+      "sha256": "c6fadd626c2bea71ed07b2848cf173f34daa46481ad1b45bce095c1807b353c1"
+    },
+    {
+      "path": "sub-105/eeg/sub-105_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "54767567e0c018efc7f3fbc5f970423b8139e6cb1d3d3ecb6163a4eb2fb32f43"
+    },
+    {
+      "path": "sub-106/eeg/sub-106_task-rest_eeg.set",
+      "bytes": 15715312,
+      "sha256": "be7741c19e9fd9b56dee601849a7a3777e98eddfe0d2cca7684b648a29f26ada"
+    },
+    {
+      "path": "sub-107/eeg/sub-107_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "6c94fdde548ea70fc17d31733d33842cf3bbacd980d48cb2a0bfddc1dd5fe38f"
+    },
+    {
+      "path": "sub-108/eeg/sub-108_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "af984cceb31904826a69147373591bb8165c253f4e917c674b09161b751be354"
+    },
+    {
+      "path": "sub-109/eeg/sub-109_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "a35d1b6e599f26cee92719831bad298b7df3bd37ba39911b77be271d54d759d4"
+    },
+    {
+      "path": "sub-110/eeg/sub-110_task-rest_eeg.set",
+      "bytes": 15720512,
+      "sha256": "81c5036fb44d7b5292209fc258c41c6444c8d9d048edb838614b3ff70bccaa67"
+    },
+    {
+      "path": "sub-111/eeg/sub-111_task-rest_eeg.set",
+      "bytes": 15714792,
+      "sha256": "1ee2da8928d860bdbd6476c4dbdb2289788ba8a728881f101442a77e0a0f0580"
+    },
+    {
+      "path": "sub-112/eeg/sub-112_task-rest_eeg.set",
+      "bytes": 15718688,
+      "sha256": "1d1e48f2b2eb3d9c3525c5624bad2664d407ae6a64e376007927f9629f60715f"
+    },
+    {
+      "path": "sub-113/eeg/sub-113_task-rest_eeg.set",
+      "bytes": 15712712,
+      "sha256": "689d5524182fc78ce0dd702877f6db411efe108327ed747192dc92148ace2efc"
+    },
+    {
+      "path": "sub-114/eeg/sub-114_task-rest_eeg.set",
+      "bytes": 15712448,
+      "sha256": "dd369b8f67628726a162a1a744fce89e38168d83001c4e039076bfab7a797321"
+    },
+    {
+      "path": "sub-115/eeg/sub-115_task-rest_eeg.set",
+      "bytes": 15714272,
+      "sha256": "ef862f8d50d786fc53302326757cc5f23d14ce6e01ed1c9235818bd4de83ae3d"
+    },
+    {
+      "path": "sub-116/eeg/sub-116_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "4572d0ed071a57d9a7d3540f41ae12f2e2dda9441d7ca7bbcb509af054937ffe"
+    },
+    {
+      "path": "sub-117/eeg/sub-117_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "af15cb729818b76956b188e14824ba4e3445196b3786b9983ea2bba92f1ad123"
+    },
+    {
+      "path": "sub-118/eeg/sub-118_task-rest_eeg.set",
+      "bytes": 15711928,
+      "sha256": "3ab909ad44767f3c8b3df6980ee35bded26df20914a01a80bf891edba4fbb35e"
+    },
+    {
+      "path": "sub-119/eeg/sub-119_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "36c5e8f8a8acc58bd2f053dd58976877d0c6bb667cc37037529691048f9c7726"
+    },
+    {
+      "path": "sub-120/eeg/sub-120_task-rest_eeg.set",
+      "bytes": 15713232,
+      "sha256": "9aace15251395f5e32bda27c5c07f12b16c27da2c824befa43b6f9ff961701d0"
+    },
+    {
+      "path": "sub-121/eeg/sub-121_task-rest_eeg.set",
+      "bytes": 15806832,
+      "sha256": "f70ca14be1ece2e26a9e756a9d209c5c9cfcd968b9a8c9e36a03fd471856650d"
+    },
+    {
+      "path": "sub-122/eeg/sub-122_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "f9d78fc171ca273e48ec992fa321fdc670b674de71687eba6c366e06d7f865fd"
+    },
+    {
+      "path": "sub-123/eeg/sub-123_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "d267066c419a518d8c3c8da14e632ac91e32072ebb090105b024e6a40690812c"
+    },
+    {
+      "path": "sub-124/eeg/sub-124_task-rest_eeg.set",
+      "bytes": 15715312,
+      "sha256": "ecd90bc6b419a51e95938daa39cdbd0eac015b0438bad16a368fafcd34ea2ed4"
+    },
+    {
+      "path": "sub-125/eeg/sub-125_task-rest_eeg.set",
+      "bytes": 15712712,
+      "sha256": "fee685ea138f52d89f79cb31f5e3ec2a74abf2eac4e1887e3b22db66e9edeac3"
+    },
+    {
+      "path": "sub-126/eeg/sub-126_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "dd12a8a1a6975d5f17ed37a40456678df45c5f3bb4f01feb9f971898c78789f6"
+    },
+    {
+      "path": "sub-127/eeg/sub-127_task-rest_eeg.set",
+      "bytes": 15711928,
+      "sha256": "e8e75fca67ae21ecea96865c4ed8b73384ca9446446a02263ab2f6a6a5c24e11"
+    },
+    {
+      "path": "sub-128/eeg/sub-128_task-rest_eeg.set",
+      "bytes": 15713752,
+      "sha256": "c64aef610169785515b79b03da61a8157a5ea5159f5963eec5c3225e0eb6ce84"
+    },
+    {
+      "path": "sub-129/eeg/sub-129_task-rest_eeg.set",
+      "bytes": 15713488,
+      "sha256": "debc1c2773ba8a42bd915d9f463c966bdb3f51e669fe95f5a73e5756ac052d2b"
+    },
+    {
+      "path": "sub-130/eeg/sub-130_task-rest_eeg.set",
+      "bytes": 15715312,
+      "sha256": "77806a69870c67eb866fac76d841b6769753f9b8f08ef112acb2cd221b27a7e2"
+    },
+    {
+      "path": "sub-131/eeg/sub-131_task-rest_eeg.set",
+      "bytes": 15715048,
+      "sha256": "13cec1d23c14d81e6f7c06dce2f5ba3a7a0357d7a91dca22ddbd4e47ba3dc9c2"
+    },
+    {
+      "path": "sub-132/eeg/sub-132_task-rest_eeg.set",
+      "bytes": 15711928,
+      "sha256": "df2e3d127332030918efae244dc1139b57aa711ffe4ee94486b0e36796090b40"
+    },
+    {
+      "path": "sub-133/eeg/sub-133_task-rest_eeg.set",
+      "bytes": 15714008,
+      "sha256": "4a3bc97c92ae941d023159f40aded2a4b54932b4d73e7923fc274a57c93c52f4"
+    },
+    {
+      "path": "sub-134/eeg/sub-134_task-rest_eeg.set",
+      "bytes": 15711672,
+      "sha256": "b7ed68b29e6b724d18ea069377be1c4316ea30a0f3a20bf356d27e8f2fa1cf1b"
+    },
+    {
+      "path": "sub-135/eeg/sub-135_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "22b52ea358d12b045b5192f5aa803ceb34ddb9062110c69f7ac6f5556c5effd9"
+    },
+    {
+      "path": "sub-136/eeg/sub-136_task-rest_eeg.set",
+      "bytes": 15710888,
+      "sha256": "5a2c7193705c8b4e0ac3a4fd89f84dd640284fa2b17e11778ce402895da6d15b"
+    },
+    {
+      "path": "sub-137/eeg/sub-137_task-rest_eeg.set",
+      "bytes": 15710368,
+      "sha256": "f423e3da4d7e294d1e0dfcd0be9edaaea68f2a59f72c55edc932be11f6d3c0d7"
+    },
+    {
+      "path": "sub-138/eeg/sub-138_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "4bff8469ca5342c68bda95bdb9571ae4d0820fa315a8e03962eeb2d04a2b75a0"
+    },
+    {
+      "path": "sub-139/eeg/sub-139_task-rest_eeg.set",
+      "bytes": 15714528,
+      "sha256": "c8944af1da45eab7f3d268cd5087e3a21e20011e282759b3a8087e3e75f8f9c2"
+    },
+    {
+      "path": "sub-140/eeg/sub-140_task-rest_eeg.set",
+      "bytes": 15714272,
+      "sha256": "b187aed532bd0c9c55f3525f455b4d65d5e637d006680df1c22812c785191125"
+    },
+    {
+      "path": "sub-141/eeg/sub-141_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "9c0816ce29a7b21290c36759da55d217df600ceab6d4dd9a454eff88c09cd823"
+    },
+    {
+      "path": "sub-142/eeg/sub-142_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "e43ae210b5e9b95acfac20d8f7e42abdd0df105074662e0f6ff3e90ec39a174a"
+    },
+    {
+      "path": "sub-143/eeg/sub-143_task-rest_eeg.set",
+      "bytes": 15712968,
+      "sha256": "1ab36bb49c9e517c2bf10e1a20b709b795d0837aa6b3668970c483befee9ef9b"
+    },
+    {
+      "path": "sub-144/eeg/sub-144_task-rest_eeg.set",
+      "bytes": 15712192,
+      "sha256": "627e2b833ee660e34a12332f53638ceb4db27f82772e8eeb9eb68b1909941755"
+    }
+  ]
+}

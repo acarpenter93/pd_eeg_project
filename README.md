@@ -3,27 +3,28 @@
 Implementation of `PD_EEG_Implementation_Guide.md` for *Interpretable ML for Predicting Parkinson's Motor Symptom Severity from EEG: A Rashomon Analysis of Explanation Stability* (Carpenter & Hao).
 Dataset: OpenNeuro **ds007526** (PD-EEG resting + walking). Predictive associations only — no causal or clinical-validity claims.
 
-**Honest status in one paragraph.** All code for every required experiment is written, unit-tested and exercised end-to-end on a **synthetic** dataset
-(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~90 s, 26 tests passing, verifier OK). **Nothing has been run on real data**: the sandbox that built this
-could not reach the dataset, so the real-data audit adapter, EEG reader paths, montage/region handling and full-scale compute are **untested against ds007526**.
+**Honest status in one paragraph (2026-12-04).** All code for every required experiment is written, unit-tested and exercised end-to-end on a **synthetic** dataset
+(`python -m pd_eeg run-all --config configs/smoke.yaml`, ~2 min, 30 tests passing + 1 optional skipped, verifier OK, Python 3.12). ds007526 snapshot **1.0.2** is downloaded
+(PD rest recordings + metadata, SHA-256 verified), all dataset semantics in `configs/core.yaml` are resolved from the dataset's documentation, the real-data **audit**
+ran (N=113 PD before QC) and **preprocessing was piloted on 3 participants** only. Features, splits, models and every scientific stage have **not** been run on real data.
 No scientific result exists yet. Synthetic outputs are labelled SYNTHETIC everywhere and must never be reported.
 
 ---
 ## 1. Quick start (software verification, no human data)
 ```bash
-python -m venv .venv && source .venv/bin/activate           # Python >= 3.11 (built/tested in the sandbox on 3.13)
+python -m venv .venv && source .venv/bin/activate           # Python >= 3.11; tested on 3.12.16 (Windows: `conda create -p .venv python=3.12`) and 3.13
 pip install -e .                                           # or: pip install -r requirements-lock.txt && pip install -e . --no-deps
 pip install fooof==1.1.1                                   # ONLY for the optional biomarker extension / its test
 python -m pd_eeg doctor --config configs/smoke.yaml
 python -m pd_eeg run-all --config configs/smoke.yaml       # synthetic data -> report (reports/final_report_synthetic_smoke_*.md)
-pytest -p no:warnings                                       # 26 invariant tests
+pytest -p no:warnings                                       # 30 tests (+1 skipped without fooof)
 ```
 
 ## 2. Real-data workflow (do in this order)
 | Step | Command | Gate / what to check |
 |---|---|---|
 | 0 | `python -m pd_eeg doctor --config configs/core.yaml` | deps, disk, raw-file readability (git-annex placeholders fail) |
-| 1 | `bash scripts/download_data.sh` (needs `datalad`, `git-annex`) | verify the snapshot tag for 1.0.2 yourself; fetch metadata + clinical tables first |
+| 1 | `python scripts/download_data_openneuro.py` (no datalad needed; used 2026-12-04) or `bash scripts/download_data.sh` (datalad + git-annex) | snapshot tag 1.0.2 = mirror commit `3644d723`; every PD rest `.set` is verified against its git-annex SHA-256 key |
 | 2 | `python -m pd_eeg discover --config configs/core.yaml` → `reports/discover.md` | read README, `participants.json`, clinical data dictionaries |
 | 3 | **Edit `configs/core.yaml`**: every `null` under `data:` (see §5) + write `data/metadata/full/column_mapping.yaml` (template: `.example`) | target = documented MDS-UPDRS-III **total, concurrent with EEG** (guide 6.2). Do not pick it by correlations |
 | 4 | `python -m pd_eeg audit --config configs/core.yaml` | `reports/data_audit.md`, `participants_audit.tsv`; blockers are listed if config is incomplete |
@@ -59,7 +60,11 @@ Rough totals: MLP screening ≈ 150–250 CPU-h, EN+tree screening ≈ 10–20 C
 Outputs per run: `artifacts/<run_id>/` (`partitions/<exp>/<matrix>__<class>/r<R>_f<F>/…`, `predictions_core.parquet`, `metrics_summary_core.tsv`, `stability_core.parquet`,
 `importances_core.parquet`, `feature_categories_core.tsv`, `h4_coverage_core.parquet`, `rashomon_summary_core.parquet`, `h1_result.json`, `explanation_null_comparison.tsv`, `status.json`, `verify_report.json` …), `figures/<run_id>/` (+`data/*.csv`), `reports/final_report_<run_id>.md`.
 
-## 5. Config fields you must resolve (all `null` in `configs/core.yaml` → block real-data stages)
+## 5. Config fields resolved (2026-12-04; justification in `data/metadata/full/column_mapping.yaml`)
+Target `participants.tsv:updrs_part_iii` (MDS-UPDRS-III, 0–132); group `group==PD`; join on `participant_id`, no sessions; covariates age, sex, disease duration (months→years);
+medication state **undocumented** (null); line frequency 50 Hz; 60 scalp sites (EOG1–4 and VREF excluded); positions from `electrodes.tsv` (`montage_name` null); EOG1–4 for the ICA variant only.
+Original guidance kept below for any future dataset version:
+
 `data.group_column`, `data.pd_group_value`, `data.target_column`, `data.target_definition`, `data.target_instrument`, `data.target_range`, `data.clinical_table`, `data.clinical_join_keys`
 (`eeg_visit_column`, `medication_state_column`, `covariate_columns.*`, `line_frequency_hz`, `montage_name`, `scalp_channel_pattern`, `eog_channels` should also be resolved/justified).
 Specifically for EGI nets: set `scalp_channel_pattern` to exclude face/neck channels (muscle contaminates 30–45 Hz) and make sure a real coordinate file is read, otherwise region assignment fails by design.
@@ -69,7 +74,7 @@ Set `extensions.neuroscience_constrained: true`, `pip install fooof==1.1.1`, com
 (stores the 0.25 Hz PSD), then `biomarkers` and `neuroscience-compare`. Core never imports it (tested). No equivalence claim is made without a prespecified margin.
 
 ## 7. Deviations from the guide
-Fourteen amendments, all decided before any real result — see **`reports/deviations.md`** (symmetric bootstrap regime with bias-matched reference, penalty-relaxed covariates, weak-signal gate,
+Fifteen amendments, all decided before any real result (A15 = real-data adapter decisions: discontinuities, scalp set/CAR, no silent BIDS fallback) — see **`reports/deviations.md`** (symmetric bootstrap regime with bias-matched reference, penalty-relaxed covariates, weak-signal gate,
 best-constant H1 baseline, reduced H1/null scope for feasibility, atomic permutation off by default, global-subset explanation sampling, …).
 
 ---
@@ -84,16 +89,16 @@ substitute pairs (native) · participant bootstrap CIs · conditional explanatio
 optional biomarkers + constrained/unrestricted comparison (code; spectral fit tested) · figures 1–9 · result-driven report · verifier · benchmark · CLI · cluster scripts · 26 tests.
 
 ### 8.2 Must be done by a person / with the real data (blocking)
-1. Acquire ds007526; verify snapshot 1.0.2 tag; check raw files are real bytes, not annex placeholders (`doctor`).
-2. `discover`; fill every `null` in §5; write `column_mapping.yaml`; confirm target = MDS-UPDRS-III total concurrent with EEG, check medication state (guide 6.2/6.3). Ask the supervisor if only a non-motor-inclusive total exists.
-3. Verify actual recording format/reader, effective scalp channel count, sampling rate, electrode coordinates, line frequency; choose `scalp_channel_pattern`; inspect `region_assignment.tsv`.
+1. ✔ (2026-12-04) Acquired ds007526 1.0.2 (116 PD rest recordings + metadata), verified, `doctor` OK, `source_manifest.json` written.
+2. ✔ `discover`; config resolved; `column_mapping.yaml` written. **Open:** medication state is undocumented and score timing is implicit (see column_mapping) — stated as limitations.
+3. ✔ format (EEGLAB .set via mne-bids), 60 scalp channels, 250 Hz, CapTrak electrodes, 50 Hz verified; preprocessing piloted on 3 participants. **Pending:** full `preprocess`, `features`, inspect `region_assignment.tsv`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
 5. Launch the cluster stages (§3); run `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
 7. Optional: write the biomarker preregistration and run the extension.
 
 ### 8.3 Known code gaps (not implemented / to improve)
-1. **Real-data paths untested:** `audit.run_audit` against the real clinical tables (visit/session matching is a generic rule; adjust `_norm_visit` if labels differ), `read_recording` for the real format, EGI channel typing, `mne_bids` reading.
+1. ✔ Real-data audit and reader tested on ds007526 (fixes: covariate units, POSIX paths, discontinuity annotations, no silent BIDS fallback, clinical fields kept out of preprocessing logs; regression tests in `tests/test_real_data_adapters.py`). ICA with the real EOG channels is still untested.
 2. QC plots required by guide 7.2/8.4 are **not generated**: raw-vs-clean PSD for ≥3 target-blind examples + all failures (`psd_raw` is captured in QC but dropped before saving), labelled sensor-location/region plot.
 3. Sensor **adjacency graph** (montage-based neighbours) for substitute-pair annotation (guide 13.4) — only same-band/same-region flags exist.
 4. The supplementary **primary-MLP-ensemble explanation** is computed and stored (`PRIMARY_ENSEMBLE` rows in `importances.parquet`) but has no summary table/figure.
@@ -101,9 +106,9 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 6. Instrument-range violations are flagged in `predictions` (`out_of_instrument_range`) but not summarized in a table.
 7. Figure 10 (optional) not drawn; Figure 8 is skipped when H4 is not evaluable (e.g., no MLP in the global-performance subset) — by design.
 8. Optional participant-subsampling learning curve (guide 19) not implemented.
-9. `pip` lockfile is a sandbox `pip freeze` of the needed packages (Python 3.13); regenerate on the cluster under Python 3.11/3.12 and re-run tests (3.11 compatibility not verified).
+9. ✔ Lockfile regenerated under Python 3.12.16 (Windows). Regenerate on the cluster if its Python differs; 3.11 still not verified.
 10. Resume caches are keyed by candidate id, split tag and y-hash via the partition directory, but only `freeze-protocol` guards against changed features under the same run id: never reuse a run id after changing data/code.
-11. No git repository / commit hash recorded in the sandbox (`run_manifest.code.source_hash` is a hash of `src/`). Run `git init && git add -A && git commit` before freezing.
+11. ✔ Git repository initialised (branch `main`); commit before every `freeze-protocol`.
 12. ICA: `eog_zscore: 3.0` is only attainable with enough components (a warning is logged when < 12); convergence test uses `n_iter_` heuristically; frontal-proxy EOG variant not implemented (ICA marked infeasible if no genuine EOG).
 13. MLP early stopping can select 1–5 epochs when the stopping MAE is noisy/flat (observed on weak-signal synthetic features). Distribution of selected epochs is saved (`selected.json`, `Model.info`) — review it; consider `min_delta`/patience only as a documented pre-result amendment.
 14. Window/PSD edge handling relies on MNE Welch with `n_fft=500` (nominal 0.5 Hz grid); bands integrate with interpolated edges (tested).

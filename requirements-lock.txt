@@ -1,15 +1,17 @@
-fooof==1.1.1
+# pip freeze of required packages, Python 3.12.16 (conda), Windows 11, 2026-12-04. fooof only for the optional extension; openneuro-py only for data acquisition.
 joblib==1.6.0
 matplotlib==3.11.2
 mne==1.13.2
 mne-bids==0.20.0
-numpy==2.5.3
-pandas==3.0.5
+numpy==2.5.5
+openneuro-py==2026.9.1
+pandas==3.1.2
 pyarrow==26.0.1
-pytest==9.1.1
-PyYAML==6.0.3
+pytest==9.2.0
+PyYAML==6.0.4
 scikit-learn==1.9.1
 scipy==1.18.1
 seaborn==0.13.2
 tabulate==0.10.0
-threadpoolctl==3.7.0
+threadpoolctl==3.8.0
+fooof==1.1.1

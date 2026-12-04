@@ -11,25 +11,34 @@ data:
   requested_snapshot: "1.0.2"
   raw_root: data/raw/ds007526
   task: rest
-  # ---- to be resolved in Milestone 1 (run `python -m pd_eeg discover`) ----
-  group_column: null
-  pd_group_value: null
-  target_column: null            # e.g. a documented MDS-UPDRS Part III total column
-  target_definition: null        # free text: instrument, medication state, scoring rule
-  target_instrument: null        # "MDS-UPDRS-III" | "UPDRS-III"
-  target_range: null             # [min, max] documented for the instrument
-  clinical_table: null           # path relative to raw_root, e.g. sourcedata/clinical_data/full_UPDRS_data.tsv
-  clinical_join_keys: null       # {participant: <col>, visit: <col or null>}
-  eeg_visit_column: null         # column in clinical table giving the visit matching the EEG
-  medication_state_column: null
+  # ---- resolved 2026-12-04 from the dataset's own documentation (snapshot 1.0.2); justification in
+  # ---- data/metadata/full/column_mapping.yaml. No outcome association or model result was viewed.
+  group_column: group            # participants.json: Levels {HC, PD}
+  pd_group_value: PD
+  target_column: updrs_part_iii  # participants.json: "MDS-UPDRS, part III (motor examination)"
+  target_definition: >-
+    MDS-UPDRS Part III total as provided in participants.tsv (one row per participant; the dataset has no
+    sessions and one rest recording per participant). Verified equal to the sum of the 33 Part III items in
+    sourcedata/clinical_data/full_UPDRS_data.tsv for 97/99 participants with complete items (2 differ by +1/+2;
+    provided total used unchanged). Medication state at assessment: NOT documented (unknown). Timing relative
+    to EEG: not stated explicitly; the longitudinal file separates eeg_date from follow-up visits, and follow-up
+    scores are never used.
+  target_instrument: MDS-UPDRS-III
+  target_range: [0, 132]         # 33 scored items x 0-4
+  clinical_table: participants.tsv
+  clinical_join_keys: {participant: participant_id, visit: null}
+  eeg_visit_column: null         # no sessions in this dataset
+  medication_state_column: null  # undocumented; never inferred from LEDD
   covariate_columns:             # documented columns; null entries are skipped (and reported)
-    age_years: null
-    sex: null
-    disease_duration_years: null
-  line_frequency_hz: null
-  montage_name: null             # e.g. GSN-HydroCel-129 ONLY if verified against electrodes.tsv
-  scalp_channel_pattern: null    # regex selecting scalp EEG (e.g. exclude face/neck EGI channels)
-  eog_channels: []
+    age_years: age               # participants.json Units: years
+    sex: sex                     # Levels {F, M}
+    disease_duration_years: disease_duration   # participants.json Units: MONTHS -> converted (see covariate_units)
+  covariate_units:
+    disease_duration_years: months
+  line_frequency_hz: 50          # PowerLineFrequency in every *_eeg.json
+  montage_name: null             # positions come from each recording's electrodes.tsv (CapTrak) via mne-bids
+  scalp_channel_pattern: "(?!EOG\\d+$|VREF$).+"   # 60 10-10-labelled scalp sites; excludes EOG1-4 (periocular) and VREF (reference)
+  eog_channels: [EOG1, EOG2, EOG3, EOG4]           # labelled EOG in channels.tsv; periocular positions in electrodes.tsv
 preprocessing:
   target_sfreq_hz: 250
   highpass_hz: 1.0

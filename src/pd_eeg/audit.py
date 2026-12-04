@@ -66,6 +66,19 @@ def _norm_visit(v):
     return s.lstrip("0") or "0"
 
 
+_TO_YEARS = {None: 1.0, "years": 1.0, "months": 1.0 / 12.0}
+
+
+def convert_covariate(key: str, value, unit: str | None):
+    """Convert a documented covariate to the unit its key names (only *_years keys are numeric-converted)."""
+    if not key.endswith("_years"):
+        return value
+    if unit not in _TO_YEARS:
+        raise ValueError(f"unsupported unit '{unit}' for covariate {key}")
+    v = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
+    return float(v) * _TO_YEARS[unit] if pd.notna(v) else np.nan
+
+
 def run_audit(cfg: dict) -> dict:
     blockers = real_data_blockers(cfg)
     if blockers:
@@ -95,7 +108,7 @@ def run_audit(cfg: dict) -> dict:
     recs = {}
     for p in find_recordings(cfg):
         recs.setdefault(_pid(p), []).append(p)
-    rec_rows = [dict(participant_id=pid, path=str(p), session=_session(p), bytes=p.stat().st_size,
+    rec_rows = [dict(participant_id=pid, path=p.as_posix(), session=_session(p), bytes=p.stat().st_size,
                      sha256=file_sha256(p) if p.stat().st_size < 50e6 else None) for pid, ps in recs.items() for p in ps]
     write_tsv(pd.DataFrame(rec_rows), md / "recordings_audit.tsv")
 
@@ -105,7 +118,7 @@ def run_audit(cfg: dict) -> dict:
     tmin, tmax = (d.get("target_range") or [None, None])
     for pid in all_ids:
         r = dict(participant_id=pid, diagnosis=grp.get(pid, None), selected_visit=None, rest_file_paths_json="[]",
-                 target_value=np.nan, target_instrument=d["target_instrument"], target_source_path=str(clin_path),
+                 target_value=np.nan, target_instrument=d["target_instrument"], target_source_path=clin_path.as_posix(),
                  target_source_column=d["target_column"], target_visit=None, medication_state=None, age_years=np.nan,
                  sex=None, disease_duration_years=np.nan, raw_duration_seconds=np.nan, raw_sfreq_hz=np.nan,
                  raw_channel_count=np.nan, eeg_channel_count=np.nan, montage_source=d.get("montage_name") or "recording",
@@ -147,15 +160,19 @@ def run_audit(cfg: dict) -> dict:
             r["exclusion_reason"] = f"target_out_of_documented_range ({val})  -- investigate, do not clip"
             r["target_value"] = val
             rows.append(r); continue
-        r.update(target_value=val, rest_file_paths_json=json.dumps(sorted(map(str, files))), included=True)
+        r.update(target_value=val, rest_file_paths_json=json.dumps(sorted(p.as_posix() for p in files)), included=True)
         r["score_timing_verified"] = bool(kv)
         if d.get("medication_state_column") and d["medication_state_column"] in row.index:
             r["medication_state"] = row[d["medication_state_column"]]
+        units = d.get("covariate_units") or {}
         for k, col in cov_cols.items():
             if col in row.index:
-                r[{"age_years": "age_years", "sex": "sex", "disease_duration_years": "disease_duration_years"}[k]] = row[col]
+                v = row[col]
             elif col in part.columns:
-                r[{"age_years": "age_years", "sex": "sex", "disease_duration_years": "disease_duration_years"}[k]] = part.set_index("_pid").loc[pid, col]
+                v = part.set_index("_pid").loc[pid, col]
+            else:
+                continue
+            r[k] = convert_covariate(k, v, units.get(k))
         rows.append(r)
     audit = pd.DataFrame(rows)
     write_tsv(audit, md / "participants_audit.tsv")
