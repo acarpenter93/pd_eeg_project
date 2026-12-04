@@ -2,3 +2,113 @@ bad_channels	eeg_channel_count	epochs_retained	failure	n_runs	native_sfreq	parti
 []	60	114		1	250.0	sub-029	234.0	standard
 []	60	113		1	250.0	sub-030	234.0	standard
 []	60	105		1	250.0	sub-031	222.0	standard
+[]	60	120		1	250.0	sub-032	242.0	standard
+[]	60	88		1	250.0	sub-033	194.0	standard
+[]	60	109		1	250.0	sub-035	230.0	standard
+[]	60	115		1	250.0	sub-036	236.0	standard
+[]	60	111		1	250.0	sub-037	228.0	standard
+[]	60	116		1	250.0	sub-038	238.0	standard
+[]	60	109		1	250.0	sub-039	230.0	standard
+[]	60	119		1	250.0	sub-040	240.0	standard
+[]	60	97		1	250.0	sub-041	216.0	standard
+[]	60	116		1	250.0	sub-042	238.0	standard
+[]	60	120		1	250.0	sub-043	242.0	standard
+[]	60	120		1	250.0	sub-044	242.0	standard
+[]	60	73		1	250.0	sub-045	176.0	standard
+[]	60	114		1	250.0	sub-046	236.0	standard
+[]	60	120		1	250.0	sub-047	242.0	standard
+[]	60	116		1	250.0	sub-048	238.0	standard
+[]	60	118		1	250.0	sub-049	240.0	standard
+[]	60	118		1	250.0	sub-050	240.0	standard
+[]	60	120		1	250.0	sub-051	242.0	standard
+[]	60	120		1	250.0	sub-052	242.0	standard
+[]	60	107		1	250.0	sub-053	226.0	standard
+[]	60	118		1	250.0	sub-054	240.0	standard
+[]	60	116		1	250.0	sub-056	238.0	standard
+"[""F2""]"	60	117		1	250.0	sub-057	238.0	standard
+[]	60	113		1	250.0	sub-058	236.0	standard
+[]	60	102		1	250.0	sub-059	220.0	standard
+[]	60	97		1	250.0	sub-060	212.0	standard
+"[""Fp1""]"	60	98		1	250.0	sub-061	212.0	standard
+[]	60	116		1	250.0	sub-062	238.0	standard
+[]	60	120		1	250.0	sub-063	242.0	standard
+[]	60	104		1	250.0	sub-064	220.0	standard
+"[""O2"", ""P8"", ""TP9""]"	60	80		1	250.0	sub-065	184.0	standard
+[]	60	120		1	250.0	sub-066	242.0	standard
+[]	60	108		1	250.0	sub-067	226.0	standard
+[]	60	112		1	250.0	sub-068	230.0	standard
+[]	60	110		1	250.0	sub-069	232.0	standard
+"[""F2"", ""F7"", ""Fp2"", ""P9""]"	60	106		1	250.0	sub-070	220.0	standard
+[]	60	115		1	250.0	sub-071	236.0	standard
+[]	60	119		1	250.0	sub-072	240.0	standard
+[]	60	115		1	250.0	sub-073	234.0	standard
+"[""F5"", ""F6"", ""F7"", ""F8""]"	60	65		1	250.0	sub-074	164.0	standard
+[]	60	114		1	250.0	sub-075	234.0	standard
+[]	60	104		1	250.0	sub-076	222.0	standard
+[]	60	114		1	250.0	sub-077	234.0	standard
+[]	60	119		1	250.0	sub-078	240.0	standard
+[]	60	70		1	250.0	sub-079	180.0	standard
+[]	60	114		1	250.0	sub-080	234.0	standard
+[]	60	113		1	250.0	sub-081	232.0	standard
+[]	60	105		1	250.0	sub-082	216.0	standard
+"[""Fz"", ""TP9""]"	60	118		1	250.0	sub-083	238.0	standard
+[]	60	119		1	250.0	sub-084	240.0	standard
+[]	60	119		1	250.0	sub-085	240.0	standard
+[]	60	79		1	250.0	sub-086	188.0	standard
+"[""F6""]"	60	92		1	250.0	sub-087	196.0	standard
+[]	60	99		1	250.0	sub-088	216.0	standard
+[]	60	109		1	250.0	sub-089	228.0	standard
+[]	60	112		1	250.0	sub-090	232.0	standard
+[]	60	114		1	250.0	sub-091	234.0	standard
+[]	60	118		1	250.0	sub-092	238.0	standard
+"[""O2""]"	60	98		1	250.0	sub-093	212.0	standard
+[]	60	116		1	250.0	sub-094	236.0	standard
+[]	60	100		1	250.0	sub-095	214.0	standard
+[]	60	119		1	250.0	sub-096	240.0	standard
+[]	60	117		1	250.0	sub-097	238.0	standard
+"[""FC4"", ""Fz""]"	60	108		1	250.0	sub-098	226.0	standard
+[]	60	112		1	250.0	sub-099	228.0	standard
+"[""FC4"", ""Fz""]"	60	118		1	250.0	sub-101	238.0	standard
+[]	60	109		1	250.0	sub-102	228.0	standard
+[]	60	116		1	250.0	sub-103	238.0	standard
+[]	60	112		1	250.0	sub-104	230.0	standard
+[]	60	113		1	250.0	sub-105	232.0	standard
+[]	60	117		1	250.0	sub-106	238.0	standard
+"[""FC4"", ""Fz"", ""O2""]"	60	116		1	250.0	sub-107	236.0	standard
+[]	60	117		1	250.0	sub-108	238.0	standard
+[]	60	117		1	250.0	sub-109	238.0	standard
+[]	60	99		1	250.0	sub-110	216.0	standard
+"[""FC4"", ""Fz"", ""O2""]"	60	105		1	250.0	sub-111	224.0	standard
+"[""FC4"", ""Fz"", ""O2""]"	60	108		1	250.0	sub-112	224.0	standard
+[]	60	108		1	250.0	sub-113	226.0	standard
+"[""F10""]"	60	113		1	250.0	sub-114	234.0	standard
+[]	60	109		1	250.0	sub-115	230.0	standard
+[]	60	114		1	250.0	sub-116	234.0	standard
+"[""C5"", ""FT7"", ""T7""]"	60	107		1	250.0	sub-117	230.0	standard
+[]	60	119		1	250.0	sub-118	240.0	standard
+[]	60	116		1	250.0	sub-119	236.0	standard
+"[""FC4"", ""Fz"", ""O1"", ""O2"", ""Oz"", ""P7""]"	60	98		1	250.0	sub-120	212.0	standard
+"[""FC1""]"	60	120		1	250.0	sub-121	242.0	standard
+"[""O2""]"	60	102		1	250.0	sub-122	220.0	standard
+"[""FC1""]"	60	99		1	250.0	sub-123	212.0	standard
+"[""FC1""]"	60	115		1	250.0	sub-124	236.0	standard
+"[""Fz"", ""O2""]"	60	99		1	250.0	sub-125	216.0	standard
+"[""FC1""]"	60	118		1	250.0	sub-126	238.0	standard
+[]	60	102		1	250.0	sub-127	220.0	standard
+[]	60	114		1	250.0	sub-128	234.0	standard
+"[""FC1"", ""O2""]"	60	80		1	250.0	sub-129	174.0	standard
+"[""FC1""]"	60	117		1	250.0	sub-130	238.0	standard
+[]	60	118		1	250.0	sub-131	238.0	standard
+"[""FC4""]"	60	107		1	250.0	sub-132	226.0	standard
+[]	60	111		1	250.0	sub-133	232.0	standard
+"[""Fz""]"	60	97		1	250.0	sub-134	212.0	standard
+[]	60	114		1	250.0	sub-135	234.0	standard
+[]	60	103		1	250.0	sub-136	218.0	standard
+[]	60	116		1	250.0	sub-137	236.0	standard
+"[""FC1""]"	60	113		1	250.0	sub-138	234.0	standard
+"[""FC4"", ""Fz""]"	60	109		1	250.0	sub-139	228.0	standard
+[]	60	114		1	250.0	sub-140	234.0	standard
+"[""FC4"", ""Fz""]"	60	109		1	250.0	sub-141	228.0	standard
+[]	60	113		1	250.0	sub-142	234.0	standard
+[]	60	106		1	250.0	sub-143	224.0	standard
+[]	60	118		1	250.0	sub-144	238.0	standard

@@ -75,6 +75,26 @@ def _bad_annotation_mask(raw) -> np.ndarray:
     return m
 
 
+def drop_nonfinite_dig(raw) -> list[str]:
+    """Rebuild the montage from channels with finite positions only.
+
+    ds007526: electrodes.tsv gives the reference VREF position 'n/a'; mne-bids keeps it as a NaN digitization point,
+    which makes the head-sphere fit (and therefore every spherical-spline interpolation) fail with an SVD error even
+    after VREF is dropped. Returns the channels left without a position."""
+    mont = raw.get_montage()
+    if mont is None:
+        return []
+    pos = mont.get_positions()
+    bad = [k for k, v in pos["ch_pos"].items() if not np.isfinite(v).all()]
+    if not bad:
+        return []
+    ch_pos = {k: v for k, v in pos["ch_pos"].items() if np.isfinite(v).all()}
+    new = mne.channels.make_dig_montage(ch_pos=ch_pos, nasion=pos["nasion"], lpa=pos["lpa"], rpa=pos["rpa"],
+                                        hsp=pos["hsp"], hpi=pos["hpi"], coord_frame=pos["coord_frame"])
+    raw.set_montage(new, on_missing="ignore")
+    return bad
+
+
 def read_recording(path, cfg):
     path = Path(path)
     if path.suffix == ".npz":
@@ -95,6 +115,7 @@ def read_recording(path, cfg):
             warnings.filterwarnings("ignore", message="Unable to map the following column")
             raw = mne_bids.read_raw_bids(bp, verbose=False).load_data()
         raw.info["subject_info"] = None   # do not carry clinical/demographic fields through preprocessing
+        drop_nonfinite_dig(raw)
     else:
         raw = mne.io.read_raw(path, preload=True, verbose=False)
     eog = [c for c in (cfg["data"].get("eog_channels") or []) if c in raw.ch_names]

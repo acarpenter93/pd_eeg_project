@@ -110,3 +110,22 @@ def test_raw_psd_qc_is_freqs_then_power(cfg):
     assert f.ndim == 1 and p.shape == f.shape and np.all(np.diff(f) > 0)
     assert 1 <= f[0] and f[-1] <= 45
     assert abs(f[np.argmax(p)] - 10) <= 0.5 and np.all(p > 0)
+
+
+def test_nan_reference_position_does_not_break_interpolation():
+    """Regression (ds007526): VREF position 'n/a' -> NaN dig point -> sphere fit SVD failure in interpolate_bads."""
+    from pd_eeg.preprocess import drop_nonfinite_dig
+
+    std = mne.channels.make_standard_montage("standard_1020").get_positions()["ch_pos"]
+    names = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2", "Fz", "Pz", "T7", "T8", "VREF"]
+    rng = np.random.default_rng(0)
+    raw = mne.io.RawArray(rng.normal(0, 1e-5, (len(names), 2500)), mne.create_info(names, 250.0, "eeg"), verbose=False)
+    pos = {n: std[n] for n in names[:-1]}
+    pos["VREF"] = np.array([np.nan, np.nan, np.nan])
+    raw.set_montage(mne.channels.make_dig_montage(ch_pos=pos, coord_frame="head"), on_missing="ignore")
+    assert drop_nonfinite_dig(raw) == ["VREF"]
+    assert all(np.isfinite(d["r"]).all() for d in raw.info["dig"])
+    r = raw.copy().pick(names[:-1])
+    r.info["bads"] = ["C3"]
+    r.interpolate_bads(reset_bads=True, verbose=False)            # raised "SVD did not converge" before the fix
+    np.testing.assert_allclose(r.get_montage().get_positions()["ch_pos"]["Fz"], std["Fz"])
