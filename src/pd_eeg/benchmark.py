@@ -15,7 +15,7 @@ from .explain import explain_partition
 def benchmark(cfg, rd, rid):
     ctx = load_context(cfg)
     man = jobs.get_manifest(cfg, ctx)
-    bdir = Path(rd) / "benchmark"
+    bdir = Path(rd) / "partitions" / "benchmark"   # where part_dir(rd, "benchmark", ...) writes; cleared so timings never come from resumed caches
     shutil.rmtree(bdir, ignore_errors=True)
     exp, r, f = "benchmark", 0, 0
     times = {}

@@ -6,7 +6,8 @@ Dataset: OpenNeuro **ds007526** (PD-EEG resting + walking). Predictive associati
 **Honest status in one paragraph (2026-12-04).** All code for every required experiment is written, unit-tested and exercised end-to-end on a **synthetic** dataset
 (`python -m pd_eeg run-all --config configs/smoke.yaml`, ~1-2 min, 40 tests passing + 1 optional skipped, verifier OK, Python 3.12). Phase C code gaps closed 2026-12-04 (QC plots, adjacency graph, primary-ensemble summary, native exports, range-violation table, Figure 10). ds007526 snapshot **1.0.2** is downloaded
 (PD rest recordings + metadata, SHA-256 verified), all dataset semantics in `configs/core.yaml` are resolved from the dataset's documentation, the real-data **audit**
-ran (N=113 PD before QC) and **preprocessing was piloted on 3 participants** only. Features, splits, models and every scientific stage have **not** been run on real data.
+ran (N=113 PD before QC); **preprocessing and features ran for all 113** (113/113 pass QC), the protocol is **frozen as run `full_1bc25b03`** (commit `6726ed3`)
+and splits exist (10 x 5 x 5). Models and every scientific stage have **not** been run on real data.
 No scientific result exists yet. Synthetic outputs are labelled SYNTHETIC everywhere and must never be reported.
 
 ---
@@ -91,7 +92,9 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 ### 8.2 Must be done by a person / with the real data (blocking)
 1. ✔ (2026-12-04) Acquired ds007526 1.0.2 (116 PD rest recordings + metadata), verified, `doctor` OK, `source_manifest.json` written.
 2. ✔ `discover`; config resolved; `column_mapping.yaml` written. **Open:** medication state is undocumented and score timing is implicit (see column_mapping) — stated as limitations.
-3. ✔ format (EEGLAB .set via mne-bids), 60 scalp channels, 250 Hz, CapTrak electrodes, 50 Hz verified; preprocessing piloted on 3 participants. **Pending:** full `preprocess`, `features`, inspect `region_assignment.tsv`.
+3. ✔ format (EEGLAB .set via mne-bids), 60 scalp channels, 250 Hz, CapTrak electrodes, 50 Hz verified; full preprocessing 113/113 pass QC (0–6 bad channels, 164–242 s clean);
+   features 113 x 720/60/12; `region_assignment.tsv` inspected (frontal 18, central 13, parietal 13, temporal 10, occipital 6; 27 channels by geometry, ≤23° from anchor; no Cz because VREF is the vertex reference).
+4a. ✔ `freeze-protocol` → run `full_1bc25b03`; `splits` → N=113, 10 repeats x 5 folds. `benchmark` → `reports/compute_plan.md`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
 5. Launch the cluster stages (§3); run `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
