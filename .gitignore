@@ -14,3 +14,4 @@ data/metadata/synthetic_smoke/
 reports/final_report_synthetic_smoke_*.md
 # participant-level clinical values (regenerate with `pd_eeg audit`)
 data/metadata/*/participants_audit*.tsv
+bundle/
