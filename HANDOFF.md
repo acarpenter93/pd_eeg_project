@@ -1,11 +1,21 @@
 # HANDOFF (update after every working session)
-Last session: 2026-12-04, ended 15:05 EST **in the middle of Phase D** (Phases A, B, C done).
+Last session: 2026-12-05 (Phases A–D done; Phase E prepared, not launched).
 
 ## WHERE WE STOPPED
-- Last session: 2026-12-05. **Phase D complete. PI chose the CLUSTER (SLURM) for Phase E.** Cluster scripts prepared (commit `8f5f719`:
-  `scripts/slurm/array.sbatch`, `submit_all.sh`, `scripts/make_cluster_bundle.sh`; scripts only, `src/` identical to the frozen commit `3495fe3`).
-  **Blocked on:** SSH to the cluster login node failed with a changed host key (to be verified by the PI, not bypassed), and cluster
-  details (partition/account, Python module or env path, storage location for ~2 GB). Use `--perm-chunk 2` when making job lists on the cluster.
+- **Phase D complete. PI chose the Duke CS SLURM cluster (login.cs.duke.edu) for Phase E.** Cluster scripts: `scripts/slurm/array.sbatch`,
+  `submit_all.sh`, `scripts/make_cluster_bundle.sh`, `scripts/cluster_setup.sh` (scripts only; `src/` identical to frozen commit `3495fe3`).
+- **Bundle built** (local, gitignored) in `bundle/`: `pd_eeg_code.bundle`, `pd_eeg_data.tar` (2.2 GB), `SHA256SUMS` (checksums of the current build).
+  Rebuild if any commit is added: `RUN_ID=full_1bc25b03 bash scripts/make_cluster_bundle.sh`.
+- **Host-key check (2026-12-05):** the changed key is probably real, but Duke has not officially confirmed it. `ssh-keyscan` from this laptop gives the same ED25519
+  key the PI saw (`SHA256:ULMxJovBYeZG4MIJdpHnWxKHBXQEUf6c1ebFfyuQDRU`), identical on both login IPs (152.3.143.33/.34). RSA `SHA256:i6e9lg+8hbmTXJ7bCinJZS8F50IahSvhHkNlgJwcUlM`,
+  ECDSA `SHA256:CIwxzMOshBfSQX8dSr8wYCXU6lr81GuyB7A0HSQtOPw`. Duke publishes no fingerprints; confirm with CS Lab Staff if in doubt.
+- **Must be done by the PI (needs NetID password + Duo; Duke CS policy bans AI coding agents on login nodes):**
+  1. `ssh-keygen -R login.cs.duke.edu` on the machine with the stale entry, then `ssh <netid>@login.cs.duke.edu` and accept only the ED25519 fingerprint above.
+  2. Copy the bundle to the cluster: `scp bundle/* <netid>@login.cs.duke.edu:~/pd_eeg_bundle/`. Check quota first; ~2.5 GB is needed.
+  3. On the cluster, run `cd ~/pd_eeg_bundle && git clone -q pd_eeg_code.bundle pd_eeg_project && bash pd_eeg_project/scripts/cluster_setup.sh`.
+     It checks the checksums, builds the venv, runs the tests and makes the job lists (`--perm-chunk 2`), then prints the partitions.
+  4. Run `cd ~/pd_eeg_bundle/pd_eeg_project && PD_EEG_VENV=$PWD/.venv SLURM_PARTITION=<cpu partition> bash scripts/slurm/submit_all.sh configs/core.yaml`.
+  5. After the `final` array completes, check with `verify-run` (README §3), then copy `artifacts/full_1bc25b03`, `figures/` and `reports/` back.
 - Full benchmark done (`reports/compute_plan.md`): core ≈ 60 CPU-h, H1 (1,000) ≈ 143 CPU-h, explanation null (100) ≈ 75 CPU-h,
   refits/baselines/ICA ≈ 20–40 (est.) → **≈ 300 CPU-h**. No scope reduction proposed. No predictive performance has been viewed.
 - Job lists exist (`jobs/*.txt`, regenerate with `python scripts/make_job_lists.py --config configs/core.yaml`).
@@ -42,6 +52,6 @@ Last session: 2026-12-04, ended 15:05 EST **in the middle of Phase D** (Phases A
    - EOG1–4 (periocular net electrodes, typed EEG by the dataset) are declared EOG for the ICA sensitivity variant only.
    - Inferior 10-10 sites (F9/F10, T9/T10, TP9/TP10, P9/P10) are kept in the scalp set.
    - Amendments A15 (adapter decisions) and A16 (4-NN sensor adjacency) recorded before results.
-   - **Decision needed: run Phase E locally (≈ 1–1.5 days on the laptop) or on a cluster (≈ 3–5 h; needs cluster details).**
+   - Phase E venue decided: Duke CS SLURM cluster (see WHERE WE STOPPED).
    - A5/A6 reduced scopes stay as frozen (affordable). Non-inferiority margin (optional extension only).
 10. Optional neuroscience extension: **disabled**.
