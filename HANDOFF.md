@@ -2,7 +2,10 @@
 Last session: 2026-12-04, ended 15:05 EST **in the middle of Phase D** (Phases A, B, C done).
 
 ## WHERE WE STOPPED
-- Last session: 2026-12-05 12:10 EST. **Phase D complete.** Waiting for the PI's decision on WHERE to run Phase E (local laptop vs cluster).
+- Last session: 2026-12-05. **Phase D complete. PI chose the CLUSTER (SLURM) for Phase E.** Cluster scripts prepared (commit `8f5f719`:
+  `scripts/slurm/array.sbatch`, `submit_all.sh`, `scripts/make_cluster_bundle.sh`; scripts only, `src/` identical to the frozen commit `3495fe3`).
+  **Blocked on:** SSH to the cluster login node failed with a changed host key (to be verified by the PI, not bypassed), and cluster
+  details (partition/account, Python module or env path, storage location for ~2 GB). Use `--perm-chunk 2` when making job lists on the cluster.
 - Full benchmark done (`reports/compute_plan.md`): core ≈ 60 CPU-h, H1 (1,000) ≈ 143 CPU-h, explanation null (100) ≈ 75 CPU-h,
   refits/baselines/ICA ≈ 20–40 (est.) → **≈ 300 CPU-h**. No scope reduction proposed. No predictive performance has been viewed.
 - Job lists exist (`jobs/*.txt`, regenerate with `python scripts/make_job_lists.py --config configs/core.yaml`).
