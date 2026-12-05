@@ -60,3 +60,14 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
    - Phase E venue decided: Duke CS SLURM cluster (see WHERE WE STOPPED).
    - A5/A6 reduced scopes stay as frozen (affordable). Non-inferiority margin (optional extension only).
 10. Optional neuroscience extension: **disabled**.
+
+## Cluster incidents (Phase E)
+- 2026-12-05 16:43 EST: rashomon task 203 (`--matrix region --model-class tree --outer-repeat 0 --outer-fold 2`) failed in `Status.__init__`
+  with `OSError: [Errno 116] Stale file handle`. Cause: the unlocked read of `status.json` at start-up raced with another job's atomic
+  rename on NFS. It failed before any computation, so the same command was resubmitted with no code change. Dependents were re-pointed with
+  `scontrol update JobId=<explain|expnull> Dependency=afterany:14072603,afterok:<retry id>`.
+  The same glitch can recur in any stage; the remedy is the same. For a future run id: lock or retry the status read
+  in `Status.__init__`/`get` (do not change the code under the current frozen run).
+- Environment: `cluster_setup.sh` found no python3.12/3.11 on the login node and built the venv with the system **Python 3.14**
+  (`/usr/lib/python3.14`); the packages are the pinned versions from `requirements-lock.txt` and the tests passed. Frozen-protocol Python was 3.12.16 (laptop).
+  Report this as an environment difference (no scientific setting changed).
