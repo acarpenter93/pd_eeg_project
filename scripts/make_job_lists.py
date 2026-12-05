@@ -21,7 +21,9 @@ cfg = load_config(a.config)
 C = f"--config {a.config}"
 out = Path("jobs"); out.mkdir(exist_ok=True)
 py = "python -m pd_eeg"
-W = lambda name, lines: (out / f"{name}.txt").write_text("\n".join(lines) + "\n") or print(f"jobs/{name}.txt: {len(lines)} jobs")
+def W(name, lines):
+    (out / f"{name}.txt").write_text("\n".join(lines) + "\n")
+    print(f"jobs/{name}.txt: {len(lines)} jobs")
 
 audit = pd.read_csv(metadata_dir(cfg) / "participants_audit.tsv", sep="\t")
 W("preprocess", [f"{py} preprocess {C} --participant {pid}" for pid in audit[audit.included.astype(bool)].participant_id])
