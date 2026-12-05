@@ -48,6 +48,52 @@ def file_sha256(path) -> str:
     return h.hexdigest()
 
 
+def _replace_retry(src, dst, tries: int = 50, wait: float = 0.05) -> None:
+    """os.replace, retried briefly: on Windows it raises PermissionError while another process has dst open."""
+    import time
+
+    for i in range(tries):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+class FileLock:
+    """Minimal cross-process lock (O_CREAT|O_EXCL lock file). A lock older than `stale` seconds is broken."""
+
+    def __init__(self, path, timeout: float = 120.0, stale: float = 60.0):
+        self.path, self.timeout, self.stale = str(path) + ".lock", timeout, stale
+
+    def __enter__(self):
+        import time
+
+        t0 = time.time()
+        while True:
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > self.stale:
+                        os.unlink(self.path)
+                        continue
+                except FileNotFoundError:
+                    continue
+                if time.time() - t0 > self.timeout:
+                    raise TimeoutError(f"could not acquire {self.path}")
+                time.sleep(0.02)
+
+    def __exit__(self, *exc):
+        try:
+            os.unlink(self.path)
+        except FileNotFoundError:
+            pass
+
+
 def atomic_write_bytes(path, data: bytes) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -55,7 +101,7 @@ def atomic_write_bytes(path, data: bytes) -> None:
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
-        os.replace(tmp, path)
+        _replace_retry(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -88,7 +134,7 @@ def write_parquet(df: pd.DataFrame, path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     df.to_parquet(tmp, index=False)
-    os.replace(tmp, path)
+    _replace_retry(tmp, path)
 
 
 def write_tsv(df: pd.DataFrame, path) -> None:
@@ -96,7 +142,7 @@ def write_tsv(df: pd.DataFrame, path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     df.to_csv(tmp, sep="\t", index=False)
-    os.replace(tmp, path)
+    _replace_retry(tmp, path)
 
 
 def assert_unique_keys(df: pd.DataFrame, keys: list[str], name: str = "table") -> None:
@@ -117,10 +163,12 @@ class Status:
 
     def set(self, stage: str, state: str, **extra) -> None:
         assert state in self.VALID, state
-        if self.path.exists():  # re-read: other processes / Status objects may have updated other stages
-            self.data = read_json(self.path)
-        self.data[stage] = {"state": state, **extra}
-        write_json(self.path, self.data)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with FileLock(self.path):  # concurrent jobs: locked read-modify-write so no stage entry is lost
+            if self.path.exists():  # re-read: other processes / Status objects may have updated other stages
+                self.data = read_json(self.path)
+            self.data[stage] = {"state": state, **extra}
+            write_json(self.path, self.data)
 
     def get(self, stage: str) -> str:
         if self.path.exists():

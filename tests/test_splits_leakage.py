@@ -104,3 +104,21 @@ def test_no_outer_test_label_selection(cfg, tmp_path):
     pd.testing.assert_frame_equal(outs[0][0].drop(columns="oof_hash_1e6"), outs[1][0].drop(columns="oof_hash_1e6"))
     pd.testing.assert_frame_equal(outs[0][1], outs[1][1])
     assert outs[0][2].read_text() == outs[1][2].read_text()
+
+
+def _status_worker(args):
+    from pd_eeg.utils import Status
+    d, i = args
+    for k in range(5):
+        Status(d).set(f"stage_{i}_{k}", "complete", worker=i)
+
+
+def test_status_concurrent_writers_lose_nothing(tmp_path):
+    """Local parallel jobs update status.json concurrently; locked read-modify-write must keep every entry."""
+    import multiprocessing as mp
+    from pd_eeg.utils import read_json
+
+    with mp.get_context("spawn").Pool(6) as pool:
+        pool.map(_status_worker, [(str(tmp_path), i) for i in range(6)])
+    data = read_json(tmp_path / "status.json")
+    assert len(data) == 30 and not (tmp_path / "status.json.lock").exists()
