@@ -99,7 +99,7 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 4a. ✔ `freeze-protocol` → run `full_1bc25b03` (commit `3495fe3`); `splits` → N=113, 10 repeats x 5 folds. ✔ `benchmark`: core 60, H1 143,
    explanation null 75 CPU-h (+ ≈ 20–40 unbenchmarked) — no scope reduction proposed. Local runner: `scripts/run_jobs_local.py jobs/<stage>.txt -j 12`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
-5. Launch the cluster stages (§3); run `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
+5. ⏳ **Launched 2026-12-05 on Duke CS SLURM (`compsci` partition), jobs 14072601–14072608; the `final` array (14072608) runs** `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
 7. Optional: write the biomarker preregistration and run the extension.
 

@@ -1,7 +1,12 @@
 # HANDOFF (update after every working session)
-Last session: 2026-12-05 (Phases A–D done; Phase E prepared, not launched).
+Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**, results not yet back).
 
 ## WHERE WE STOPPED
+- **LAUNCHED 2026-12-05** on Duke CS SLURM, partition `compsci`, run `full_1bc25b03`, project dir on the cluster `~/pd_eeg_bundle/pd_eeg_project`
+  (venv `.venv` there; cluster_setup.sh checks + tests passed). Job ids: predict 14072601, baselines 14072602, rashomon 14072603, explain 14072604,
+  bootstrap 14072605, h1 14072606, expnull 14072607, final 14072608 (array of 5: stability --bootstrap, ica-sensitivity, figures, report, verify-run).
+  Monitor: `squeue -u $USER`; failures: `grep -l Traceback logs/slurm/*.out` (re-running submit_all.sh is safe; finished partitions skip).
+  **Next:** when `final` is done and verify-run passes, copy `artifacts/full_1bc25b03`, `figures/`, `reports/` back to this laptop, then Phase F.
 - **Phase D complete. PI chose the Duke CS SLURM cluster (login.cs.duke.edu) for Phase E.** Cluster scripts: `scripts/slurm/array.sbatch`,
   `submit_all.sh`, `scripts/make_cluster_bundle.sh`, `scripts/cluster_setup.sh` (scripts only; `src/` identical to frozen commit `3495fe3`).
 - **Bundle built** (local, gitignored) in `bundle/`: `pd_eeg_code.bundle`, `pd_eeg_data.tar` (2.2 GB), `SHA256SUMS` (checksums of the current build).
