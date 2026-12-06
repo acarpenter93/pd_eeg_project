@@ -80,3 +80,12 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
 - 2026-12-06: explain retry array = 14103979 (completed; bootstrap 14072605 then started). Re-pointing final with old completed job ids
   was refused ("Job dependency problem": purged records), so final 14072608 now depends on `afterok:14072605` only.
   Predict, baselines, h1 and expnull were already COMPLETED per sacct. Suggested removing `~/.cache/pip` (3.9 GB) for quota headroom.
+- 2026-12-06: **bootstrap_refits: 22/150 tasks FAILED in the stage-wide `jobs.aggregate` step** (FileNotFoundError on `<file>.tmp` →
+  `feature_categories_/importances_/native_elastic_net_summary_bootstrap_refits.*`). Cause (code defect, not NFS): `bootstrap_refits_stage`
+  aggregates after every task, and `write_tsv`/`write_parquet` use a fixed `<path>.tmp` name, so concurrent tasks clobber each other's temp files.
+  Per-partition work (rashomon + explain, separate dirs) finished before the crash. The task-level aggregate files may also be partial (built before all
+  partitions existed). Remedy, existing frozen code with no change: confirm 150 `importances.parquet`; delete stray `*.tmp`; run the unfiltered
+  `python -m pd_eeg bootstrap-refits --config configs/core.yaml` ONCE (all partitions skip, so it aggregates once over all 150, as run-all does);
+  final 14072608 re-pointed to that job. **For a future run id:** use unique temp names in `write_tsv`/`write_parquet` (mkstemp, as `atomic_write_bytes` does)
+  and add a separate collect step instead of aggregating inside each array task.
+- Quota on 2026-12-06: 93.7 GB of 100 GB. `/xtmp` (20 TB) is available on Duke CS if more room is needed for future runs.
