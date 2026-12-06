@@ -1,5 +1,5 @@
 # HANDOFF (update after every working session)
-Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**, results not yet back).
+Last session: 2026-12-06 (Phases A–E done: **full run complete on the cluster, verify-run 31/31 PASS**; results being copied back; Phase F next).
 
 ## WHERE WE STOPPED
 - **LAUNCHED 2026-12-05** on Duke CS SLURM, partition `compsci`, run `full_1bc25b03`, project dir on the cluster `~/pd_eeg_bundle/pd_eeg_project`
@@ -101,3 +101,6 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
   **Originals (the files the analysis used) restored** from the laptop (`bundle/restore_originals.tar`, sha256 78448d62…); `sha256sum -c` against the
   pre-rerun hashes gives 16/16 OK. status.json now holds genuine audit/features_standard entries from that re-execution. verify-run resubmitted (14115933).
   Report this as a reproducibility check, not an amendment (no scientific setting or analysed input changed).
+- 2026-12-06: **verify-run (job 14115933): 31/31 PASS, 0 FAIL. Phase E complete.** Results are packed on the cluster as `~/pd_eeg_results.tar.gz`
+  (artifacts without `partitions/`, figures, reports, logs, data/metadata/full, jobs). Full 10 GB artifacts incl. partitions remain on the cluster.
+  Next: copy to `C:\Users\acarp\Downloads\cluster_results\`, check sha256, extract to a staging dir, merge, re-run verify-run locally, then Phase F.
