@@ -89,3 +89,5 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
   final 14072608 re-pointed to that job. **For a future run id:** use unique temp names in `write_tsv`/`write_parquet` (mkstemp, as `atomic_write_bytes` does)
   and add a separate collect step instead of aggregating inside each array task.
 - Quota on 2026-12-06: 93.7 GB of 100 GB. `/xtmp` (20 TB) is available on Duke CS if more room is needed for future runs.
+- 2026-12-06: 150/150 bootstrap `importances.parquet` confirmed; `~/.cache/pip` and stray `*.tmp` removed. Collect job 14107227
+  (`jobs/bootstrap_collect.txt`, cluster-only file) running; final 14072608 depends on `afterok:14107227`. Final logs: `logs/slurm/pd_final_14072608_<1..5>.out`.
