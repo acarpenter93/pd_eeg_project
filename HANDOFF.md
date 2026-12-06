@@ -77,3 +77,6 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
   All other tasks of predict, baselines, rashomon, explain, h1 and expnull were COMPLETED per `sacct`.
 - 2026-12-06: Duke CS home quota (100 GB) reached 95.6%. Project uses ~13 GB (artifacts 7.4 GB after the explain/h1/expnull stages); the rest is unrelated.
   Freed space by removing the already-extracted, checksum-verified `~/pd_eeg_bundle/pd_eeg_data.tar` (the original stays in `bundle/` on the laptop).
+- 2026-12-06: explain retry array = 14103979 (completed; bootstrap 14072605 then started). Re-pointing final with old completed job ids
+  was refused ("Job dependency problem": purged records), so final 14072608 now depends on `afterok:14072605` only.
+  Predict, baselines, h1 and expnull were already COMPLETED per sacct. Suggested removing `~/.cache/pip` (3.9 GB) for quota headroom.
