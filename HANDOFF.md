@@ -91,3 +91,13 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
 - Quota on 2026-12-06: 93.7 GB of 100 GB. `/xtmp` (20 TB) is available on Duke CS if more room is needed for future runs.
 - 2026-12-06: 150/150 bootstrap `importances.parquet` confirmed; `~/.cache/pip` and stray `*.tmp` removed. Collect job 14107227
   (`jobs/bootstrap_collect.txt`, cluster-only file) running; final 14072608 depends on `afterok:14107227`. Final logs: `logs/slurm/pd_final_14072608_<1..5>.out`.
+- 2026-12-06: final array: stability (44 min), ica-sensitivity (3 h 31 min), figures, report COMPLETED; **verify-run FAILED 2/31**: `stage audit complete`
+  and `stage features_standard complete`. Cause: bookkeeping. Audit/features were run on the laptop before the final freeze, so their status went to an
+  earlier run's status.json; the frozen run's status held only freeze_protocol and splits. Cohort and feature-schema hash checks PASSED.
+  Remedy: re-executed `audit` and `features --variant standard` on the cluster (job `pd_statusfix`) with sha256 before and after. Result: **not
+  byte-identical**. 7 TSVs differ only by line endings (laptop CRLF vs cluster LF; LF-normalised hashes match exactly). `region_assignment.tsv`: same
+  channel→region assignments, `angle_deg` max |diff| 9.9e-14. `features_channel.parquet`: 1 of 81,360 values differs by 1.8e-15 (1 ulp, rel 1.5e-16),
+  i.e. cross-platform (Windows/py3.12 vs Linux/py3.14) floating point. `features_band`/`features_region` are byte-identical.
+  **Originals (the files the analysis used) restored** from the laptop (`bundle/restore_originals.tar`, sha256 78448d62…); `sha256sum -c` against the
+  pre-rerun hashes gives 16/16 OK. status.json now holds genuine audit/features_standard entries from that re-execution. verify-run resubmitted (14115933).
+  Report this as a reproducibility check, not an amendment (no scientific setting or analysed input changed).
