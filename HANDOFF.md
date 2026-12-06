@@ -104,3 +104,8 @@ Last session: 2026-12-06 (Phases A–E done: **full run complete on the cluster,
 - 2026-12-06: **verify-run (job 14115933): 31/31 PASS, 0 FAIL. Phase E complete.** Results are packed on the cluster as `~/pd_eeg_results.tar.gz`
   (artifacts without `partitions/`, figures, reports, logs, data/metadata/full, jobs). Full 10 GB artifacts incl. partitions remain on the cluster.
   Next: copy to `C:\Users\acarp\Downloads\cluster_results\`, check sha256, extract to a staging dir, merge, re-run verify-run locally, then Phase F.
+- 2026-12-06: results copied back (`pd_eeg_results.tar.gz`, 99 MB, sha256 39f07be0… verified), staged in `C:\Users\acarp\Downloads\cluster_results\staging`
+  and merged: artifacts/full_1bc25b03 (55 entries, no partitions), figures/full_1bc25b03, reports/final_report_full_1bc25b03.md, ICA metadata,
+  cluster logs + job lists in `logs/cluster/`. Run/split manifests and all standard metadata identical to local. **Local verify-run: 31/31 PASS.**
+  `reports/data_audit.md` replaced: the tracked copy was the SYNTHETIC audit from the original handoff tarball; it is now the real (full) audit.
+  (The audit writes this file whatever the profile, so a synthetic run would overwrite it again. Fix under a future run id.)
