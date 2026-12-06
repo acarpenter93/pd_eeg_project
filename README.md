@@ -99,7 +99,7 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 4a. ✔ `freeze-protocol` → run `full_1bc25b03` (commit `3495fe3`); `splits` → N=113, 10 repeats x 5 folds. ✔ `benchmark`: core 60, H1 143,
    explanation null 75 CPU-h (+ ≈ 20–40 unbenchmarked) — no scope reduction proposed. Local runner: `scripts/run_jobs_local.py jobs/<stage>.txt -j 12`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
-5. ⏳ **Launched 2026-12-05 on Duke CS SLURM (`compsci` partition), jobs 14072601–14072608; the `final` array (14072608) runs** `stability --bootstrap`, `ica-sensitivity`, `figures`, `report`, `verify-run`; update `HANDOFF.md`.
+5. ✔ **Phase E done 2026-12-06** (Duke CS SLURM): all stages complete, `verify-run` 31/31 PASS on the cluster and locally. ✔ Phase F: `reports/interpretation_full_1bc25b03.md` (read with the generated `final_report_full_1bc25b03.md`), `reports/prior_work_search.md`. **Pending:** Elastic Net and tree conditional explanation bootstraps (overwritten by a file-name collision), so run `python scripts/recover_explanation_bootstrap.py` on the cluster, copy back `explanation_bootstrap_core_*.tsv` and fill section 3 of the interpretation.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
 7. Optional: write the biomarker preregistration and run the extension.
 

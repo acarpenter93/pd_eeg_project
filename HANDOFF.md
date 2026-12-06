@@ -1,7 +1,13 @@
 # HANDOFF (update after every working session)
-Last session: 2026-12-06 (Phases A–E done: **full run complete on the cluster, verify-run 31/31 PASS**; results being copied back; Phase F next).
+Last session: 2026-12-06 (Phases A–F done; **one pending item: per-class conditional explanation bootstrap recovery**, see WHERE WE STOPPED).
 
 ## WHERE WE STOPPED
+- **2026-12-06, current state:** Phase E complete (verify-run 31/31 on the cluster and locally). Phase F written: `reports/interpretation_full_1bc25b03.md`
+  + `reports/prior_work_search.md`. Headline: no EEG model beats both mean and median baselines (CI); H1 p = 0.004 (narrow sense); covariates beat EEG;
+  no incremental EEG value; explanation stability no higher than under shuffled labels; H4 not supported.
+  **Pending:** `python scripts/recover_explanation_bootstrap.py` on the cluster (job `pd_expboot`), then copy back
+  `artifacts/full_1bc25b03/explanation_bootstrap_core_*.tsv` to `artifacts/full_1bc25b03/` and fill the EN and tree values in interpretation section 3.
+  Open for the PI: medication/timing limitations; EOG/inferior-site defaults; whether to fix the code defects (interpretation section 7) under a new run id.
 - **LAUNCHED 2026-12-05** on Duke CS SLURM, partition `compsci`, run `full_1bc25b03`, project dir on the cluster `~/pd_eeg_bundle/pd_eeg_project`
   (venv `.venv` there; cluster_setup.sh checks + tests passed). Job ids: predict 14072601, baselines 14072602, rashomon 14072603, explain 14072604,
   bootstrap 14072605, h1 14072606, expnull 14072607, final 14072608 (array of 5: stability --bootstrap, ica-sensitivity, figures, report, verify-run).
