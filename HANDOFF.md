@@ -71,3 +71,9 @@ Last session: 2026-12-05 (Phases A–D done; **Phase E LAUNCHED on the cluster**
 - Environment: `cluster_setup.sh` found no python3.12/3.11 on the login node and built the venv with the system **Python 3.14**
   (`/usr/lib/python3.14`); the packages are the pinned versions from `requirements-lock.txt` and the tests passed. Frozen-protocol Python was 3.12.16 (laptop).
   Report this as an environment difference (no scientific setting changed).
+- 2026-12-05 17:16 EST: explain tasks 312, 314, 389 (band EN r2f1, band EN r2f3, band tree r7f3) failed at start-up with the same
+  `Stale file handle` (4–5 s, no computation). Bootstrap (14072605) and final (14072608) went to DependencyNeverSatisfied. On 2026-12-06 they
+  were resubmitted unchanged as one array; bootstrap/final were re-pointed to `afterany:14072604,afterok:<retry>` (final also keeps afterok on 14072605/06/07/02).
+  All other tasks of predict, baselines, rashomon, explain, h1 and expnull were COMPLETED per `sacct`.
+- 2026-12-06: Duke CS home quota (100 GB) reached 95.6%. Project uses ~13 GB (artifacts 7.4 GB after the explain/h1/expnull stages); the rest is unrelated.
+  Freed space by removing the already-extracted, checksum-verified `~/pd_eeg_bundle/pd_eeg_data.tar` (the original stays in `bundle/` on the laptop).
