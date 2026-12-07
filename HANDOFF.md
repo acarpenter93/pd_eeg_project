@@ -1,12 +1,13 @@
 # HANDOFF (update after every working session)
-Last session: 2026-12-06 (Phases A–F done; **one pending item: per-class conditional explanation bootstrap recovery**, see WHERE WE STOPPED).
+Last session: 2026-12-06 (Phases A–F done, including per-class explanation bootstrap recovery; nothing pending except PI decisions).
 
 ## WHERE WE STOPPED
 - **2026-12-06, current state:** Phase E complete (verify-run 31/31 on the cluster and locally). Phase F written: `reports/interpretation_full_1bc25b03.md`
   + `reports/prior_work_search.md`. Headline: no EEG model beats both mean and median baselines (CI); H1 p = 0.004 (narrow sense); covariates beat EEG;
   no incremental EEG value; explanation stability no higher than under shuffled labels; H4 not supported.
-  **Pending:** `python scripts/recover_explanation_bootstrap.py` on the cluster (job `pd_expboot`), then copy back
-  `artifacts/full_1bc25b03/explanation_bootstrap_core_*.tsv` to `artifacts/full_1bc25b03/` and fill the EN and tree values in interpretation section 3.
+  **Done (evening):** `scripts/recover_explanation_bootstrap.py` ran on the cluster (job `pd_expboot`, finished 19:13 EST); MLP reproduced the original
+  byte for byte; `explanation_bootstrap_core_{elastic_net,tree,mlp}.tsv` copied to `artifacts/full_1bc25b03/` (hashes in interpretation section 6);
+  EN/tree H3 values filled in interpretation section 3 (band > channel in all classes; region vs channel ≈ 0). `~/pd_eeg_bundle` on the cluster can now be deleted to free quota.
   Open for the PI: medication/timing limitations; EOG/inferior-site defaults; whether to fix the code defects (interpretation section 7) under a new run id.
 - **LAUNCHED 2026-12-05** on Duke CS SLURM, partition `compsci`, run `full_1bc25b03`, project dir on the cluster `~/pd_eeg_bundle/pd_eeg_project`
   (venv `.venv` there; cluster_setup.sh checks + tests passed). Job ids: predict 14072601, baselines 14072602, rashomon 14072603, explain 14072604,

@@ -70,9 +70,19 @@ Region level has d = 5 groups and k = 1, so **region "agreement" is top-1 agreem
   - **Real explanations are no more stable than explanations of models fitted to shuffled labels.** All real values lie inside the null 5–95% range, below the null median.
   - Undefined null rate: 3–6%.
 - **Conditional evaluation-participant bootstrap** (frozen sets, donors and groups; not full model-search uncertainty):
-  - The table in the generated report is **for the MLP only**; see section 7.
-  - For channel-trained MLPs, J_adj band − channel = 0.139 [0.053, 0.147] and region − channel = −0.010 [−0.034, 0.059].
-  - Elastic Net and tree values: **PENDING** (recovery job, section 6).
+  - The table in the generated report is **for the MLP only**; see section 7. Per-class values were recovered
+    (section 6; 2000 draws each; same frozen code and seeds; the MLP rerun reproduced the original file byte for byte).
+
+    | channel-trained class | J_adj band − channel | J_adj region − channel |
+    |---|---|---|
+    | Elastic Net | 0.186 [0.088, 0.227] | 0.034 [−0.007, 0.221] |
+    | tree | 0.238 [0.100, 0.295] | −0.075 [−0.075, 0.172] |
+    | MLP | 0.139 [0.053, 0.147] | −0.010 [−0.034, 0.059] |
+
+  - Band > channel holds in all three classes with intervals excluding 0. Region vs channel is not distinguishable from 0 in any class.
+  - The intervals are asymmetric, and several point estimates (medians over partitions) sit at an interval edge. Read them as conditional
+    resampling ranges of these frozen sets, not as calibrated confidence intervals.
+  - These intervals say nothing about whether band-level agreement exceeds the shuffled-label reference above, which it does not.
 - **Supported statement (narrow):** within this dataset and this tested model collection, band-level reliance agreed more across near-optimal
   models than channel-level reliance. Because the shuffled-label reference shows the same or higher agreement, this pattern reflects the
   feature grouping and model families, **not** EEG–severity structure.
@@ -115,18 +125,22 @@ Global-performance subset. Coordinate coverage and all-coordinate containment ar
 | explanation null (A6 scope) | yes | yes | yes (100/100) |
 | bootstrap refits | yes | yes | yes (150/150) |
 | ICA sensitivity | yes | yes | yes (111 shared) |
-| conditional explanation bootstrap | yes | yes | MLP yes; **Elastic Net and tree: output overwritten, recovery pending** |
+| conditional explanation bootstrap | yes | yes | yes: MLP from the original run; Elastic Net and tree recovered (file-name collision, see below) |
 | figures 1–9, S1 | yes | yes | yes (fig10 skipped: belongs to the optional extension, OFF) |
 | participant-subsampling learning curve | **no** | no | no (optional) |
 | optional neuroscience extension (H5) | yes | partly (fooof absent) | **OFF** (not approved) |
 
 `verify-run`: 31/31 PASS on the cluster and again locally after copy-back.
 
-**Pending command** (on the cluster, where `partitions/` are):
-```
-python scripts/recover_explanation_bootstrap.py
-```
-It writes `artifacts/full_1bc25b03/explanation_bootstrap_core_{elastic_net,tree,mlp}.tsv` and checks that the MLP result reproduces the original file.
+**Per-class explanation bootstrap recovery (done 2026-12-06, cluster job `pd_expboot`, frozen `src/`).**
+`stability --bootstrap` wrote every class to the same file, so only MLP survived. `scripts/recover_explanation_bootstrap.py` re-ran the identical
+prespecified computation per class. The log ended `last class mlp reproduces the original file byte for byte: True`.
+The recovered files are not covered by `verify-run`. Their SHA-256 hashes (`artifacts/` is not in git):
+- `explanation_bootstrap_core_elastic_net.tsv` 32095715317d4fa64610d13f3a404b1590ce6b5e4a5a407b0c1cdbf1406c2d64
+- `explanation_bootstrap_core_tree.tsv` adaec8901ff84843dfcaa76f954f93513b2714dbc4c5fe61c398c6f75e3b254c
+- `explanation_bootstrap_core_mlp.tsv` 3d3b5db6e8633df0523df5195bef3557bc63a05112aa7887795696080062ec7b (= original `explanation_bootstrap_core.tsv`)
+
+To reproduce (on a machine holding `artifacts/full_1bc25b03/partitions/`): `python scripts/recover_explanation_bootstrap.py`.
 
 ## 7. Corrections to the generated report (`final_report_full_1bc25b03.md`)
 

@@ -99,7 +99,7 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 4a. ✔ `freeze-protocol` → run `full_1bc25b03` (commit `3495fe3`); `splits` → N=113, 10 repeats x 5 folds. ✔ `benchmark`: core 60, H1 143,
    explanation null 75 CPU-h (+ ≈ 20–40 unbenchmarked) — no scope reduction proposed. Local runner: `scripts/run_jobs_local.py jobs/<stage>.txt -j 12`.
 4. Run `make_source_manifest.py`, `freeze-protocol`, `benchmark`; review `reports/compute_plan.md`; decide on any scope reduction **before** looking at results (then amend `deviations.md`).
-5. ✔ **Phase E done 2026-12-06** (Duke CS SLURM): all stages complete, `verify-run` 31/31 PASS on the cluster and locally. ✔ Phase F: `reports/interpretation_full_1bc25b03.md` (read with the generated `final_report_full_1bc25b03.md`), `reports/prior_work_search.md`. **Pending:** Elastic Net and tree conditional explanation bootstraps (overwritten by a file-name collision), so run `python scripts/recover_explanation_bootstrap.py` on the cluster, copy back `explanation_bootstrap_core_*.tsv` and fill section 3 of the interpretation.
+5. ✔ **Phase E done 2026-12-06** (Duke CS SLURM): all stages complete, `verify-run` 31/31 PASS on the cluster and locally. ✔ Phase F: `reports/interpretation_full_1bc25b03.md` (read with the generated `final_report_full_1bc25b03.md`), `reports/prior_work_search.md`. Per-class conditional explanation bootstraps (Elastic Net and tree had been overwritten by a file-name collision) recovered with `scripts/recover_explanation_bootstrap.py` (MLP reproduced byte for byte). No analysis stage is pending.
 6. Document the prior-work search (Rashomon / model-reliance in EEG) before claiming novelty. (Context found while checking: ds007526 was already used for PD-subtype microstate work — cite it.)
 7. Optional: write the biomarker preregistration and run the extension.
 
@@ -125,11 +125,11 @@ optional biomarkers + constrained/unrestricted comparison (code; spectral fit te
 ### 8.4 Experiment status (real data)
 | Experiment | Code | Synthetic-tested | Real executed |
 |---|---|---|---|
-| core_prediction, core_incremental | ✔ | ✔ | ✘ pending |
-| core_rashomon, core_grouping, core_h4 | ✔ | ✔ (H4 not evaluable in tiny smoke) | ✘ pending |
-| h1_permutations (amended scope) | ✔ | ✔ (3 shuffles) | ✘ pending |
-| explanation_null (amended scope) | ✔ | ✔ (3 shuffles) | ✘ pending |
-| bootstrap_refits | ✔ | ✔ | ✘ pending |
-| ica_sensitivity | ✔ | ✔ | ✘ pending |
+| core_prediction, core_incremental | ✔ | ✔ | ✔ full_1bc25b03 |
+| core_rashomon, core_grouping, core_h4 | ✔ | ✔ (H4 not evaluable in tiny smoke) | ✔ full_1bc25b03 |
+| h1_permutations (amended scope) | ✔ | ✔ (3 shuffles) | ✔ 1000/1000 |
+| explanation_null (amended scope) | ✔ | ✔ (3 shuffles) | ✔ 100/100 |
+| bootstrap_refits | ✔ | ✔ | ✔ 150/150 |
+| ica_sensitivity | ✔ | ✔ | ✔ 111 shared |
 | neuroscience_extension (optional, off) | ✔ | spectral-fit test only | ✘ off |
 | walking_transfer, personalization | out of scope | – | – |
